@@ -128,7 +128,7 @@ export default function TermsPage() {
               </p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', fontSize: '1rem' }}>
                 <div>📧 <strong>Email:</strong> <a href="mailto:boltagurugram@gmail.com" style={{ color: 'var(--primary-color)' }}>boltagurugram@gmail.com</a></div>
-                <div>📍 <strong>Address:</strong> Kamla Palace, Sohna Chowk, Gurugram, Haryana 122001, India</div>
+                <div>📍 <strong>Address:</strong> Model Town, Gurugram, Haryana 122001, India</div>
                 <div>📞 <strong>Phone:</strong> +91 9899345464</div>
               </div>
             </div>

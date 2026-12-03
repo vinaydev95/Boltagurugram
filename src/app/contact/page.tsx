@@ -72,7 +72,7 @@ export default function ContactPage() {
                 <span style={{ fontSize: '1.5rem', backgroundColor: '#fef2f2', padding: '0.5rem', borderRadius: '8px', lineHeight: '1' }}>📍</span>
                 <div>
                   <h4 style={{ fontWeight: 'bold', margin: '0 0 0.25rem 0', color: 'var(--text-dark)' }}>Our Location</h4>
-                  <p style={{ margin: 0, color: '#4b5563' }}>Gurugram, Haryana, India</p>
+                  <p style={{ margin: 0, color: '#4b5563' }}>Model Town, Gurugram, Haryana 122001, India</p>
                 </div>
               </div>
 

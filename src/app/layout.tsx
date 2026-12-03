@@ -86,7 +86,7 @@ const organizationSchema = {
       },
       address: {
         '@type': 'PostalAddress',
-        streetAddress: 'Kamla Palace, Sohna Chowk',
+        streetAddress: 'Model Town',
         addressLocality: 'Gurugram',
         addressRegion: 'Haryana',
         postalCode: '122001',

@@ -104,7 +104,7 @@ export default function DisclaimerPage() {
               </h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', fontSize: '1rem' }}>
                 <div>📧 <strong>Editorial Desk:</strong> <a href="mailto:boltagurugram@gmail.com" style={{ color: 'var(--primary-color)' }}>boltagurugram@gmail.com</a></div>
-                <div>📍 <strong>Registered Office:</strong> Kamla Palace, Sohna Chowk, Gurugram, Haryana 122001, India</div>
+                <div>📍 <strong>Registered Office:</strong> Model Town, Gurugram, Haryana 122001, India</div>
                 <div>📞 <strong>Phone:</strong> +91 9899345464</div>
               </div>
             </div>

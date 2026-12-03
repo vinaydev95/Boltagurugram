@@ -115,7 +115,7 @@ export default function AboutPage() {
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', fontSize: '1rem' }}>
               <div>📧 <strong>Email:</strong> <a href="mailto:boltagurugram@gmail.com" style={{ color: 'var(--primary-color)' }}>boltagurugram@gmail.com</a></div>
-              <div>📍 <strong>Location:</strong> Gurugram, Haryana, India</div>
+              <div>📍 <strong>Location:</strong> Model Town, Gurugram, Haryana 122001, India</div>
               <div>🌐 <strong>Website:</strong> <a href="https://www.boltagurugram.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary-color)' }}>www.boltagurugram.com</a></div>
               <div style={{ marginTop: '0.5rem' }}>
                 📱 <strong>WhatsApp News Tips:</strong><br />

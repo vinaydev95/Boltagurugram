@@ -107,7 +107,7 @@ export default function EditorialPolicyPage() {
                 <div>🏢 <strong>Designation:</strong> Editor & Grievance Redressal Officer</div>
                 <div>📧 <strong>Grievance Email:</strong> <a href="mailto:boltagurugram@gmail.com" style={{ color: 'var(--primary-color)', fontWeight: 'bold' }}>boltagurugram@gmail.com</a></div>
                 <div>📞 <strong>Contact Phone:</strong> +91 9899345464</div>
-                <div>📍 <strong>Address for Grievance Correspondence:</strong> Kamla Palace, Sohna Chowk, Gurugram, Haryana 122001, India</div>
+                <div>📍 <strong>Address for Grievance Correspondence:</strong> Model Town, Gurugram, Haryana 122001, India</div>
                 <div>⏱️ <strong>Resolution Timeframe:</strong> Acknowledgement within 24 hours; decision within 15 days as mandated by IT Rules 2021.</div>
               </div>
             </div>
