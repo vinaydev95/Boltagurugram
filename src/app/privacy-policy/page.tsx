@@ -254,7 +254,7 @@ export default function PrivacyPolicyPage() {
                 <div>📧 <strong>Email:</strong> <a href="mailto:boltagurugram@gmail.com" style={{ color: 'var(--primary-color)' }}>boltagurugram@gmail.com</a></div>
                 <div>📞 <strong>Phone:</strong> +919717695232</div>
                 <div>📍 <strong>Address:</strong> Modal Town, Gurugram, Haryana 122001</div>
-                <div>💬 <strong>WhatsApp Channel:</strong> <a href="https://whatsapp.com/channel/0029Va5hI9s47XeI8YoEeU11" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary-color)' }}>Channel Link</a></div>
+                <div>💬 <strong>WhatsApp Channel:</strong> <a href="https://chat.whatsapp.com/ELoDOoOJQ2yBqmImUCv5Lr?mode=ems_wa_te/r/1J2EV97E6g/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary-color)' }}>Channel Link</a></div>
                 <div>▶️ <strong>YouTube:</strong> <a href="https://youtube.com/@boltagurugram?si=3svBMOKcdBsMfoeT" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary-color)' }}>YouTube Link</a></div>
                
               </div>
