@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useAuth } from '@/lib/AuthContext';
 import { useRouter, usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
-import { Search, Youtube, Facebook, Linkedin } from 'lucide-react';
+import { Search, Youtube, Facebook } from 'lucide-react';
 import XIcon from './XIcon';
 
 interface Category {
@@ -257,9 +257,6 @@ export default function Header() {
           <a href="https://www.facebook.com/share/1D3Z7etPtB/" target="_blank" rel="noopener noreferrer" style={{ color: '#6b7280' }} aria-label="Facebook">
             <Facebook size={24} />
           </a>
-          <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" style={{ color: '#6b7280' }} aria-label="LinkedIn">
-            <Linkedin size={24} />
-          </a>
           <a href="https://x.com/BoltaGurugram" target="_blank" rel="noopener noreferrer" style={{ color: '#6b7280' }} aria-label="X / Twitter">
             <XIcon size={24} />
           </a>
@@ -311,9 +308,6 @@ export default function Header() {
             </a>
             <a href="https://www.facebook.com/share/1D3Z7etPtB/" target="_blank" rel="noopener noreferrer" style={{ color: '#6b7280', transition: 'color 0.2s' }} onMouseOver={(e) => e.currentTarget.style.color = '#3b5998'} onMouseOut={(e) => e.currentTarget.style.color = '#6b7280'} aria-label="Facebook">
               <Facebook size={18} />
-            </a>
-            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" style={{ color: '#6b7280', transition: 'color 0.2s' }} onMouseOver={(e) => e.currentTarget.style.color = '#0077b5'} onMouseOut={(e) => e.currentTarget.style.color = '#6b7280'} aria-label="LinkedIn">
-              <Linkedin size={18} />
             </a>
             <a href="https://x.com/BoltaGurugram" target="_blank" rel="noopener noreferrer" style={{ color: '#6b7280', transition: 'color 0.2s' }} onMouseOver={(e) => e.currentTarget.style.color = '#1da1f2'} onMouseOut={(e) => e.currentTarget.style.color = '#6b7280'} aria-label="X / Twitter">
               <XIcon size={18} />

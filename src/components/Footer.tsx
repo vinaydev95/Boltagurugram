@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
-import { Youtube, Facebook, Linkedin } from 'lucide-react';
+import { Youtube, Facebook } from 'lucide-react';
 import XIcon from './XIcon';
 
 interface Category {
@@ -316,34 +316,6 @@ export default function Footer() {
                 }}
               >
                 <Facebook size={18} />
-              </a>
-              <a 
-                href="https://linkedin.com" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                title="LinkedIn"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: '36px',
-                  height: '36px',
-                  borderRadius: '50%',
-                  backgroundColor: 'rgba(255, 255, 255, 0.08)',
-                  color: '#f8fafc',
-                  textDecoration: 'none',
-                  transition: 'all 0.2s ease-in-out',
-                }}
-                onMouseOver={(e) => {
-                  e.currentTarget.style.backgroundColor = '#0077b5';
-                  e.currentTarget.style.transform = 'translateY(-3px)';
-                }}
-                onMouseOut={(e) => {
-                  e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.08)';
-                  e.currentTarget.style.transform = 'translateY(0)';
-                }}
-              >
-                <Linkedin size={18} />
               </a>
               <a 
                 href="https://x.com/BoltaGurugram" 
