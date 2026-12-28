@@ -182,77 +182,118 @@ async function run() {
       )
     `);
 
-    await pool.query(
-      `UPDATE reporters
-       SET bio = COALESCE(NULLIF(bio, ''), 'Over 5 years of local reporting experience covering Gurugram administration, civic issues, police beat, and Haryana political developments.')
-       WHERE name = 'Sahil Manchanda'`
-    );
+    const conn = await pool.getConnection();
+    try {
+      await conn.beginTransaction();
 
-    await pool.query("UPDATE articles SET author = 'Editorial Desk' WHERE author = 'Admin'");
+      await conn.query(
+        `UPDATE reporters
+         SET bio = COALESCE(NULLIF(bio, ''), 'Over 5 years of local reporting experience covering Gurugram administration, civic issues, police beat, and Haryana political developments.')
+         WHERE name = 'Sahil Manchanda'`
+      );
 
-    for (const dup of dupUpdates) {
-      await pool.query("UPDATE articles SET status = 'Draft', slug = ? WHERE id = ?", [dup.draftSlug, dup.id]);
-      if (dup.fromSlug && dup.fromSlug !== dup.winnerSlug) {
-        await pool.query(
-          'INSERT INTO article_redirects (old_slug, target_slug) VALUES (?, ?) ON DUPLICATE KEY UPDATE target_slug = VALUES(target_slug)',
-          [dup.fromSlug, dup.winnerSlug]
-        );
-      }
-    }
+      await conn.query("UPDATE articles SET author = 'Editorial Desk' WHERE author = 'Admin'");
 
-    const remainingIds = new Set(slugUpdates.map((u) => u.id));
-    for (const item of slugUpdates) {
-      const [conflict] = await pool.query('SELECT id FROM articles WHERE slug = ? AND id != ?', [item.to, item.id]);
-      if (conflict.length > 0) {
-        const blockingId = conflict[0].id;
-        if (remainingIds.has(blockingId)) {
-          await pool.query('UPDATE articles SET slug = ? WHERE id = ?', [`__pending-slug-${blockingId}`, blockingId]);
-        } else {
-          console.warn(`SKIPPED slug rename for ID ${item.id}: target ${item.to} already held by ID ${blockingId}`);
-          continue;
+      const redirectPairs = [];
+      for (const dup of dupUpdates) {
+        await conn.query("UPDATE articles SET status = 'Draft', slug = ? WHERE id = ?", [dup.draftSlug, dup.id]);
+        if (dup.fromSlug && dup.fromSlug !== dup.winnerSlug) {
+          redirectPairs.push([dup.fromSlug, dup.winnerSlug]);
         }
       }
 
-      const [res] = await pool.query('UPDATE articles SET slug = ? WHERE id = ?', [item.to, item.id]);
-      if (res.affectedRows > 0) {
-        await pool.query(
-          'INSERT INTO article_redirects (old_slug, target_slug) VALUES (?, ?) ON DUPLICATE KEY UPDATE target_slug = VALUES(target_slug)',
-          [item.from, item.to]
-        );
-        await pool.query(
-          'UPDATE article_redirects SET target_slug = ? WHERE target_slug = ?',
-          [item.to, item.from]
+      // Park any current slugs in RDS that collide with target slugs in this batch before bulk rename.
+      const currentIdBySlug = new Map(rows.map((r) => [r.slug, r.id]));
+      const remainingIds = new Set(slugUpdates.map((u) => u.id));
+      const blockerIds = [];
+      const runnableUpdates = [];
+
+      for (const item of slugUpdates) {
+        const holderId = currentIdBySlug.get(item.to);
+        if (holderId !== undefined && holderId !== item.id) {
+          if (remainingIds.has(holderId)) {
+            blockerIds.push(holderId);
+          } else {
+            console.warn(`SKIPPED slug rename for ID ${item.id}: target ${item.to} already held by ID ${holderId}`);
+            continue;
+          }
+        }
+        runnableUpdates.push(item);
+      }
+
+      if (blockerIds.length > 0) {
+        await conn.query(
+          "UPDATE articles SET slug = CONCAT('__pending-slug-', id) WHERE id IN (?)",
+          [blockerIds]
         );
       }
-    }
 
-    await pool.query('DELETE FROM article_redirects WHERE old_slug = target_slug OR old_slug LIKE "__pending-slug-%"');
-
-    // Flatten any multi-hop chains in DB before writing static edge map.
-    const [allRedirects] = await pool.query('SELECT old_slug, target_slug FROM article_redirects ORDER BY old_slug');
-    const redirectMap = new Map(allRedirects.map((r) => [r.old_slug, r.target_slug]));
-    const flattened = [];
-    for (const [oldSlug] of redirectMap.entries()) {
-      let cur = redirectMap.get(oldSlug);
-      const seen = new Set([oldSlug]);
-      while (cur && redirectMap.has(cur) && !seen.has(cur)) {
-        seen.add(cur);
-        cur = redirectMap.get(cur);
+      const CHUNK_SIZE = 100;
+      for (let i = 0; i < runnableUpdates.length; i += CHUNK_SIZE) {
+        const chunk = runnableUpdates.slice(i, i + CHUNK_SIZE);
+        const caseSql = chunk.map(() => 'WHEN ? THEN ?').join(' ');
+        const params = [];
+        for (const item of chunk) {
+          params.push(item.id, item.to);
+          if (item.from && item.from !== item.to) {
+            redirectPairs.push([item.from, item.to]);
+          }
+        }
+        params.push(chunk.map((item) => item.id));
+        await conn.query(
+          `UPDATE articles SET slug = CASE id ${caseSql} END WHERE id IN (?)`,
+          params
+        );
       }
-      if (cur && cur !== oldSlug) {
-        flattened.push([oldSlug, cur]);
-        if (cur !== redirectMap.get(oldSlug)) {
-          await pool.query('UPDATE article_redirects SET target_slug = ? WHERE old_slug = ?', [cur, oldSlug]);
+
+      for (let i = 0; i < redirectPairs.length; i += CHUNK_SIZE) {
+        const chunk = redirectPairs.slice(i, i + CHUNK_SIZE);
+        await conn.query(
+          'INSERT INTO article_redirects (old_slug, target_slug) VALUES ? ON DUPLICATE KEY UPDATE target_slug = VALUES(target_slug)',
+          [chunk]
+        );
+      }
+
+      await conn.query('DELETE FROM article_redirects WHERE old_slug = target_slug OR old_slug LIKE "__pending-slug-%"');
+
+      // Flatten any multi-hop chains in DB before writing static edge map.
+      const [allRedirects] = await conn.query('SELECT old_slug, target_slug FROM article_redirects ORDER BY old_slug');
+      const redirectMap = new Map(allRedirects.map((r) => [r.old_slug, r.target_slug]));
+      const flattened = [];
+      const chainUpdates = [];
+
+      for (const [oldSlug] of redirectMap.entries()) {
+        let cur = redirectMap.get(oldSlug);
+        const seen = new Set([oldSlug]);
+        while (cur && redirectMap.has(cur) && !seen.has(cur)) {
+          seen.add(cur);
+          cur = redirectMap.get(cur);
+        }
+        if (cur && cur !== oldSlug) {
+          flattened.push([oldSlug, cur]);
+          if (cur !== redirectMap.get(oldSlug)) {
+            chainUpdates.push([oldSlug, cur]);
+          }
         }
       }
-    }
 
-    const entries = flattened
-      .sort((a, b) => a[0].localeCompare(b[0]))
-      .map(([oldSlug, targetSlug]) => `  ${JSON.stringify(oldSlug)}: ${JSON.stringify(targetSlug)},`)
-      .join('\n');
+      for (let i = 0; i < chainUpdates.length; i += CHUNK_SIZE) {
+        const chunk = chainUpdates.slice(i, i + CHUNK_SIZE);
+        await conn.query(
+          'INSERT INTO article_redirects (old_slug, target_slug) VALUES ? ON DUPLICATE KEY UPDATE target_slug = VALUES(target_slug)',
+          [chunk]
+        );
+      }
 
-    const tsOut = `/**
+      await conn.commit();
+      console.log(`Updated ${runnableUpdates.length} article slugs in RDS.`);
+
+      const entries = flattened
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([oldSlug, targetSlug]) => `  ${JSON.stringify(oldSlug)}: ${JSON.stringify(targetSlug)},`)
+        .join('\n');
+
+      const tsOut = `/**
  * Static edge-safe 301 redirect map for cleaned/consolidated article slugs.
  * Populate entries here in lockstep with \`node scripts/phase-b-cleanup.mjs --apply\`
  * so legacy slugs issue an HTTP 301 permanent redirect immediately at middleware.
@@ -279,8 +320,14 @@ export function resolveArticleSlugRedirectPath(pathname: string): string | null 
   return \`/article/\${encodeURIComponent(target)}\`;
 }
 `;
-    fs.writeFileSync(path.join(process.cwd(), 'src/lib/article-redirects.ts'), tsOut, 'utf8');
-    console.log(`Synced ${flattened.length} 1-hop redirects into src/lib/article-redirects.ts`);
+      fs.writeFileSync(path.join(process.cwd(), 'src/lib/article-redirects.ts'), tsOut, 'utf8');
+      console.log(`Synced ${flattened.length} 1-hop redirects into src/lib/article-redirects.ts`);
+    } catch (err) {
+      await conn.rollback();
+      throw err;
+    } finally {
+      conn.release();
+    }
   } else {
     console.log('Sample planned migrations (first 5):');
     for (const s of slugUpdates.slice(0, 5)) {
