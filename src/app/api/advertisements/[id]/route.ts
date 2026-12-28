@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
 import pool from '@/lib/db';
+import { revalidateAdRoutes } from '@/lib/revalidation';
 import { ResultSetHeader } from 'mysql2';
 
 export async function PUT(
@@ -59,11 +59,7 @@ export async function PUT(
     await pool.query<ResultSetHeader>(query, values);
     
     // Purge cached pages so ad updates take effect everywhere immediately
-    try {
-      revalidatePath('/', 'layout');
-    } catch (e) {
-      console.error('revalidatePath error:', e);
-    }
+    revalidateAdRoutes();
     
     return NextResponse.json({ success: true });
   } catch (error) {
@@ -85,11 +81,7 @@ export async function DELETE(
     );
     
     // Purge cached pages so deleted ads disappear everywhere immediately
-    try {
-      revalidatePath('/', 'layout');
-    } catch (e) {
-      console.error('revalidatePath error:', e);
-    }
+    revalidateAdRoutes();
     
     return NextResponse.json({ success: true });
   } catch (error) {

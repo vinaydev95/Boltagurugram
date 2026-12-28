@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import pool from '@/lib/db';
+import { revalidateCategoryRoutes } from '@/lib/revalidation';
 import { RowDataPacket, ResultSetHeader } from 'mysql2';
 
 // GET /api/categories/[id] — Fetch single category
@@ -80,6 +81,8 @@ export async function PUT(
       [id]
     );
 
+    revalidateCategoryRoutes([updated[0]?.slug]);
+
     return NextResponse.json({ success: true, category: updated[0] });
   } catch (error) {
     console.error('PUT /api/categories/[id] error:', error);
@@ -98,6 +101,11 @@ export async function DELETE(
       return NextResponse.json({ error: 'Invalid ID' }, { status: 400 });
     }
 
+    const [existingCat] = await pool.query<RowDataPacket[]>(
+      'SELECT slug FROM categories WHERE id = ?',
+      [id]
+    );
+
     // Set articles in this category to null
     await pool.query('UPDATE articles SET category_id = NULL WHERE category_id = ?', [id]);
 
@@ -109,6 +117,8 @@ export async function DELETE(
     if (result.affectedRows === 0) {
       return NextResponse.json({ error: 'Category not found' }, { status: 404 });
     }
+
+    revalidateCategoryRoutes([existingCat[0]?.slug]);
 
     return NextResponse.json({ success: true, message: 'Category deleted' });
   } catch (error) {

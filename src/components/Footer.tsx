@@ -4,6 +4,9 @@ import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { Youtube, Facebook } from 'lucide-react';
 import XIcon from './XIcon';
+import WhatsAppIcon from './WhatsAppIcon';
+import NewsletterBox from './NewsletterBox';
+import { WHATSAPP_CHANNEL_URL } from '@/lib/social-links';
 
 interface Category {
   id: number;
@@ -22,8 +25,6 @@ const DEFAULT_CATEGORIES: Category[] = [
 
 export default function Footer() {
   const [categories, setCategories] = useState<Category[]>(DEFAULT_CATEGORIES);
-  const [email, setEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
 
   useEffect(() => {
     async function fetchCategories() {
@@ -40,14 +41,6 @@ export default function Footer() {
     }
     fetchCategories();
   }, []);
-
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email) return;
-    setSubscribed(true);
-    setEmail('');
-    setTimeout(() => setSubscribed(false), 5000);
-  };
 
   return (
     <footer style={{
@@ -167,6 +160,20 @@ export default function Footer() {
                 }}
               >
                 About Us (हमारे बारे में)
+              </Link>
+            </li>
+            <li>
+              <Link 
+                href="/authors" 
+                className="footer-link"
+                style={{ 
+                  color: '#94a3b8', 
+                  textDecoration: 'none',
+                  transition: 'all 0.2s ease',
+                  display: 'inline-block'
+                }}
+              >
+                Our Editorial Team (संपादकीय टीम)
               </Link>
             </li>
             <li>
@@ -318,6 +325,34 @@ export default function Footer() {
                 <Facebook size={18} />
               </a>
               <a 
+                href={WHATSAPP_CHANNEL_URL} 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                title="WhatsApp"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '50%',
+                  backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                  color: '#f8fafc',
+                  textDecoration: 'none',
+                  transition: 'all 0.2s ease-in-out',
+                }}
+                onMouseOver={(e) => {
+                  e.currentTarget.style.backgroundColor = '#25D366';
+                  e.currentTarget.style.transform = 'translateY(-3px)';
+                }}
+                onMouseOut={(e) => {
+                  e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.08)';
+                  e.currentTarget.style.transform = 'translateY(0)';
+                }}
+              >
+                <WhatsAppIcon size={18} />
+              </a>
+              <a 
                 href="https://x.com/BoltaGurugram" 
                 target="_blank" 
                 rel="noopener noreferrer" 
@@ -349,55 +384,7 @@ export default function Footer() {
           </div>
 
           {/* Newsletter Box */}
-          <div>
-            <p style={{ color: '#94a3b8', fontSize: '0.85rem', margin: '0 0 0.75rem 0' }}>
-              Subscribe to our newsletter for daily updates.
-            </p>
-            {subscribed ? (
-              <div style={{ color: '#10b981', fontSize: '0.9rem', fontWeight: 'bold', padding: '0.5rem 0' }}>
-                ✓ Subscribed successfully!
-              </div>
-            ) : (
-              <form onSubmit={handleSubscribe} style={{ display: 'flex', maxWidth: '320px' }}>
-                <input 
-                  type="email" 
-                  required
-                  placeholder="Your email..." 
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  style={{ 
-                    padding: '0.65rem 0.9rem', 
-                    borderRadius: '6px 0 0 6px', 
-                    border: '1px solid rgba(255, 255, 255, 0.1)', 
-                    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                    color: '#f8fafc',
-                    outline: 'none', 
-                    width: '100%',
-                    fontSize: '0.875rem'
-                  }} 
-                />
-                <button 
-                  type="submit"
-                  style={{ 
-                    backgroundColor: 'var(--primary-color)', 
-                    color: 'white', 
-                    border: 'none', 
-                    padding: '0.65rem 1.25rem', 
-                    borderRadius: '0 6px 6px 0', 
-                    fontWeight: 'bold', 
-                    cursor: 'pointer', 
-                    flexShrink: 0,
-                    fontSize: '0.875rem',
-                    transition: 'background-color 0.2s',
-                  }}
-                  onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#c2070f'}
-                  onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'var(--primary-color)'}
-                >
-                  Join
-                </button>
-              </form>
-            )}
-          </div>
+          <NewsletterBox variant="footer" />
         </div>
 
       </div>

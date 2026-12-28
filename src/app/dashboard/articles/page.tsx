@@ -8,8 +8,10 @@ interface Article {
   id: number;
   slug: string;
   title: string;
+  author?: string;
   status: string;
   views: number;
+  word_count?: number;
   created_at: string;
   category_name: string;
 }
@@ -17,13 +19,23 @@ interface Article {
 export default function ArticlesPage() {
   const { user } = useAuth();
   const [articles, setArticles] = useState<Article[]>([]);
-  const [categories, setCategories] = useState<{ id: number; name: string }[]>([]);
+  const [categories, setCategories] = useState<{ id: number; name: string; slug?: string }[]>([]);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
+  const [qualityFilter, setQualityFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const limit = 20;
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const initialQuality = params.get('quality');
+    if (initialQuality === 'thin' || initialQuality === 'desk' || initialQuality === 'draft') {
+      setQualityFilter(initialQuality);
+    }
+  }, []);
 
   const fetchArticles = useCallback(async () => {
     try {
@@ -32,7 +44,15 @@ export default function ArticlesPage() {
       if (search) url += `&search=${encodeURIComponent(search)}`;
       if (categoryFilter !== 'All') {
         const cat = categories.find(c => c.name === categoryFilter);
-        if (cat) url += `&category=${categoryFilter.toLowerCase()}`;
+        const categorySlug = cat?.slug || categoryFilter.toLowerCase();
+        if (categorySlug) url += `&category=${encodeURIComponent(categorySlug)}`;
+      }
+      if (qualityFilter === 'thin') {
+        url += '&quality=thin';
+      } else if (qualityFilter === 'desk') {
+        url += '&author=Editorial%20Desk';
+      } else if (qualityFilter === 'draft') {
+        url += '&status=Draft';
       }
       const res = await fetch(url);
       const data = await res.json();
@@ -43,7 +63,7 @@ export default function ArticlesPage() {
     } finally {
       setLoading(false);
     }
-  }, [search, categoryFilter, categories, page, limit]);
+  }, [search, categoryFilter, qualityFilter, categories, page, limit]);
 
   useEffect(() => {
     async function fetchCategories() {
@@ -116,17 +136,30 @@ export default function ArticlesPage() {
               <option key={c.id} value={c.name}>{c.name}</option>
             ))}
           </select>
+          <select
+            value={qualityFilter}
+            onChange={(e) => { setQualityFilter(e.target.value); setPage(1); }}
+            aria-label="Editorial Quality Filter"
+            style={{ padding: '0.5rem 1rem', borderRadius: '4px', border: '1px solid var(--border-color)', backgroundColor: 'white', fontWeight: qualityFilter !== 'all' ? '600' : '400' }}
+          >
+            <option value="all">Editorial Filter: All Articles</option>
+            <option value="thin">Thin Content (&lt; 300 words)</option>
+            <option value="desk">Unattributed / Editorial Desk</option>
+            <option value="draft">Drafts Only</option>
+          </select>
         </div>
 
         {loading ? (
           <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-light)' }}>Loading articles...</div>
         ) : (
           <div className="table-scroll-wrapper">
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '700px' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '820px' }}>
             <thead>
               <tr style={{ borderBottom: '2px solid var(--border-color)', color: 'var(--text-light)', backgroundColor: '#f9fafb' }}>
                 <th style={{ padding: '1rem 1.5rem' }}>Title</th>
+                <th style={{ padding: '1rem 1.5rem' }}>Author</th>
                 <th style={{ padding: '1rem 1.5rem' }}>Category</th>
+                <th style={{ padding: '1rem 1.5rem' }}>Words</th>
                 <th style={{ padding: '1rem 1.5rem' }}>Status</th>
                 <th style={{ padding: '1rem 1.5rem' }}>Views</th>
                 <th style={{ padding: '1rem 1.5rem' }}>Date</th>
@@ -135,15 +168,29 @@ export default function ArticlesPage() {
             </thead>
             <tbody>
               {articles.length === 0 ? (
-                <tr><td colSpan={6} style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-light)' }}>No articles found.</td></tr>
+                <tr><td colSpan={8} style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-light)' }}>No articles found.</td></tr>
               ) : (
-                articles.map(article => (
+                articles.map(article => {
+                  const wordCount = typeof article.word_count === 'number' ? article.word_count : null;
+                  const displayAuthor = !article.author || article.author === 'Admin' ? 'Editorial Desk' : article.author;
+                  const wordBg = wordCount === null ? '#f3f4f6' : wordCount < 180 ? '#fee2e2' : wordCount < 300 ? '#fef3c7' : '#d1fae5';
+                  const wordColor = wordCount === null ? '#374151' : wordCount < 180 ? '#991b1b' : wordCount < 300 ? '#92400e' : '#065f46';
+
+                  return (
                   <tr key={article.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                     <td style={{ padding: '1rem 1.5rem', fontWeight: '500', maxWidth: '300px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       <Link href={`/article/${article.slug}`} style={{ color: 'var(--text-dark)' }}>{article.title}</Link>
                     </td>
+                    <td style={{ padding: '1rem 1.5rem', fontSize: '0.88rem', color: displayAuthor === 'Editorial Desk' ? '#92400e' : 'var(--text-dark)', fontWeight: displayAuthor === 'Editorial Desk' ? '600' : '400' }}>
+                      {displayAuthor}
+                    </td>
                     <td style={{ padding: '1rem 1.5rem' }}>
                       <span style={{ backgroundColor: '#f3f4f6', padding: '0.25rem 0.5rem', borderRadius: '4px', fontSize: '0.85rem' }}>{article.category_name || 'Uncategorized'}</span>
+                    </td>
+                    <td style={{ padding: '1rem 1.5rem' }}>
+                      <span style={{ backgroundColor: wordBg, color: wordColor, padding: '0.25rem 0.6rem', borderRadius: '9999px', fontSize: '0.8rem', fontWeight: '700' }}>
+                        {wordCount !== null ? `${wordCount}w` : '—'}
+                      </span>
                     </td>
                     <td style={{ padding: '1rem 1.5rem' }}>
                       <span style={{
@@ -162,7 +209,8 @@ export default function ArticlesPage() {
                       )}
                     </td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>

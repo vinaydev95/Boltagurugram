@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import pool from '@/lib/db';
+import { revalidateCategoryRoutes } from '@/lib/revalidation';
 import { RowDataPacket, ResultSetHeader } from 'mysql2';
 
 export const dynamic = 'force-dynamic';
@@ -65,6 +66,8 @@ export async function POST(request: NextRequest) {
       [result.insertId]
     );
 
+    revalidateCategoryRoutes([slug]);
+
     return NextResponse.json({ success: true, category: newCat[0] }, { status: 201 });
   } catch (error) {
     console.error('POST /api/categories error:', error);
@@ -100,6 +103,8 @@ export async function PUT(request: NextRequest) {
     } finally {
       connection.release();
     }
+
+    revalidateCategoryRoutes();
 
     return NextResponse.json({ success: true, message: 'Categories reordered successfully' });
   } catch (error) {

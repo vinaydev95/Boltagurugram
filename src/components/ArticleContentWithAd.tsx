@@ -1,49 +1,97 @@
 'use client';
 
+import Link from 'next/link';
 import AdCarousel from './AdCarousel';
 
-export default function ArticleContentWithAd({ 
-  content, 
-  midAds 
-}: { 
-  content: string; 
+interface RelatedStory {
+  id: number;
+  slug: string;
+  title: string;
+  category_name?: string;
+}
+
+function splitArticleHtmlBlocks(content: string): string[] {
+  // Prefer paragraph tags; fall back to block </div> tags common in pasted HTML newsroom articles.
+  const delimiter = /<\/p>/i.test(content) ? /(<\/p>)/i : /(<\/div>)/i;
+  const parts = content.split(delimiter);
+  const blocks: string[] = [];
+  for (let i = 0; i < parts.length; i += 2) {
+    if (i + 1 < parts.length) {
+      blocks.push(parts[i] + parts[i + 1]);
+    } else if (parts[i]) {
+      blocks.push(parts[i]);
+    }
+  }
+  return blocks;
+}
+
+export default function ArticleContentWithAd({
+  content,
+  midAds,
+  relatedArticles = [],
+}: {
+  content: string;
   midAds: any[];
+  relatedArticles?: RelatedStory[];
 }) {
-  // Split the HTML content roughly in the middle by paragraph tags
-  const paragraphs = content.split(/(<\/p>)/i);
-  
-  if (paragraphs.length < 4 || midAds.length === 0) {
-    // If content is too short or no mid ads, just render everything together
+  const blocks = splitArticleHtmlBlocks(content);
+  const inlineRelated = relatedArticles.slice(0, 2);
+
+  if (blocks.length < 3 || (midAds.length === 0 && inlineRelated.length === 0)) {
     return (
-      <div className="article-body" style={{ lineHeight: '1.8', color: '#374151' }} dangerouslySetInnerHTML={{ __html: content }} />
+      <div
+        className="article-body"
+        style={{ lineHeight: '1.8', color: '#374151' }}
+        dangerouslySetInnerHTML={{ __html: content }}
+      />
     );
   }
 
-  // Reconstruct paragraphs (each pair of split = content + closing tag)
-  const reconstructed: string[] = [];
-  for (let i = 0; i < paragraphs.length; i += 2) {
-    if (i + 1 < paragraphs.length) {
-      reconstructed.push(paragraphs[i] + paragraphs[i + 1]);
-    } else {
-      reconstructed.push(paragraphs[i]);
-    }
-  }
-
-  // Find the midpoint
-  const midIndex = Math.floor(reconstructed.length / 2);
-  const firstHalf = reconstructed.slice(0, midIndex).join('');
-  const secondHalf = reconstructed.slice(midIndex).join('');
+  const midIndex = Math.floor(blocks.length / 2);
+  const firstHalf = blocks.slice(0, midIndex).join('');
+  const secondHalf = blocks.slice(midIndex).join('');
 
   return (
     <>
-      {/* First half of article */}
-      <div className="article-body" style={{ lineHeight: '1.8', color: '#374151' }} dangerouslySetInnerHTML={{ __html: firstHalf }} />
-      
-      {/* Mid-article advertisement */}
-      <AdCarousel ads={midAds} />
-      
-      {/* Second half of article */}
-      <div className="article-body" style={{ lineHeight: '1.8', color: '#374151' }} dangerouslySetInnerHTML={{ __html: secondHalf }} />
+      <div
+        className="article-body"
+        style={{ lineHeight: '1.8', color: '#374151' }}
+        dangerouslySetInnerHTML={{ __html: firstHalf }}
+      />
+
+      {midAds.length > 0 && <AdCarousel ads={midAds} />}
+
+      {inlineRelated.length > 0 && (
+        <aside
+          aria-label="Related coverage"
+          style={{
+            backgroundColor: '#f8fafc',
+            borderLeft: '4px solid var(--primary-color)',
+            borderRadius: '6px',
+            padding: '1rem 1.25rem',
+            margin: '1.5rem 0',
+          }}
+        >
+          <p style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem', fontWeight: '800', color: 'var(--primary-color)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+            ये भी पढ़ें | Related Coverage
+          </p>
+          <ul style={{ margin: 0, paddingLeft: '1.15rem', listStyle: 'disc', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+            {inlineRelated.map((item) => (
+              <li key={item.id} style={{ fontSize: '0.98rem', fontWeight: '600', color: 'var(--text-dark)' }}>
+                <Link href={`/article/${item.slug}`} style={{ color: 'var(--text-dark)', textDecoration: 'underline' }}>
+                  {item.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+
+      <div
+        className="article-body"
+        style={{ lineHeight: '1.8', color: '#374151' }}
+        dangerouslySetInnerHTML={{ __html: secondHalf }}
+      />
     </>
   );
 }

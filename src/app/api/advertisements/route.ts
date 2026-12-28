@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
 import pool from '@/lib/db';
+import { revalidateAdRoutes } from '@/lib/revalidation';
 import { RowDataPacket, ResultSetHeader } from 'mysql2';
 
 export async function GET(request: NextRequest) {
@@ -63,11 +63,7 @@ export async function POST(request: NextRequest) {
     );
 
     // Purge cached pages so new ad appears immediately
-    try {
-      revalidatePath('/', 'layout');
-    } catch (e) {
-      console.error('revalidatePath error:', e);
-    }
+    revalidateAdRoutes();
 
     return NextResponse.json({ success: true, id: result.insertId });
   } catch (error) {

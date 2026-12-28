@@ -1,15 +1,28 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { resolveArticleSlugRedirectPath } from '@/lib/article-redirects';
 
 export function middleware(request: NextRequest) {
+  const host = request.headers.get('host') || '';
+  const redirectPath = resolveArticleSlugRedirectPath(request.nextUrl.pathname);
+
+  if (redirectPath) {
+    const url = request.nextUrl.clone();
+    url.pathname = redirectPath;
+    if (host.startsWith('www.')) {
+      url.host = host.replace(/^www\./, '');
+      url.protocol = 'https:';
+      url.port = '';
+    }
+    return NextResponse.redirect(url, 301);
+  }
+
   const userAgent = request.headers.get('user-agent') || '';
 
-  // Never redirect Google crawlers inside Next.js middleware
+  // Never redirect Google crawlers for host canonicalization inside Next.js middleware
   if (/Mediapartners-Google|Googlebot|AdsBot-Google/i.test(userAgent)) {
     return NextResponse.next();
   }
-
-  const host = request.headers.get('host') || '';
 
   // Clean 301 redirect for www -> non-www (avoids 308 code which AdSense crawler drops)
   if (host.startsWith('www.')) {

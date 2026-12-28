@@ -2,13 +2,24 @@ import { Metadata } from 'next';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import { getArticleBySlugDB, getRelatedArticlesDB, getLatestArticlesDB } from '@/lib/db-queries';
+import { notFound, permanentRedirect } from 'next/navigation';
+import {
+  getActiveAdsDB,
+  getArticleBySlugDB,
+  getArticleRedirectTargetDB,
+  getAuthorBySlugDB,
+  getCategoriesDB,
+  getLatestArticlesDB,
+  getRelatedArticlesDB,
+} from '@/lib/db-queries';
 import AdBanner from '@/components/AdBanner';
-
+import AdSenseScript from '@/components/AdSenseScript';
+import NewsletterBox from '@/components/NewsletterBox';
 import ArticleContentWithAd from '@/components/ArticleContentWithAd';
 import ArticleView from '@/components/ArticleView';
-import { queryRows } from '@/lib/db';
+import { ADSENSE_META_OTHER } from '@/lib/adsense';
+import { authorNameToSlug, buildAuthorProfile, normalizeAuthorDisplayName } from '@/lib/author';
+import { resolveArticleDescription, resolveSeoArticleTitle } from '@/lib/seo';
 
 export const revalidate = 300;
 
@@ -22,24 +33,29 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 
   const article = await getArticleBySlugDB(decodedSlug);
   if (!article) {
+    const redirectTarget = await getArticleRedirectTargetDB(decodedSlug);
+    if (redirectTarget) {
+      permanentRedirect(`/article/${encodeURIComponent(redirectTarget)}`);
+    }
     notFound();
   }
   const canonical = `https://boltagurugram.com/article/${encodeURIComponent(article.slug)}`;
-  
-  // Default values
-  const defaultTitle = article?.title || decodedSlug.replace(/-/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase());
-  const defaultDesc = article?.excerpt || `Read the latest news about ${defaultTitle}.`;
 
-  // Custom SEO values if present, else fallback
-  const title = article?.meta_title || `${defaultTitle} | Bolta Gurugram`;
-  const desc = article?.meta_description || defaultDesc;
-  
+  const defaultTitle = article?.title || decodedSlug.replace(/-/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase());
+  const title = resolveSeoArticleTitle({ title: defaultTitle, meta_title: article?.meta_title });
+  const desc = resolveArticleDescription({
+    title: defaultTitle,
+    excerpt: article?.excerpt,
+    meta_description: article?.meta_description,
+  });
+
   // Resolve article image or fallback to brand logo
   const shareImage = article?.image_url || 'https://boltagurugram.com/logo.png';
 
   return {
     title: title,
     description: desc,
+    other: ADSENSE_META_OTHER,
     alternates: { canonical },
     openGraph: {
       title: title,
@@ -70,29 +86,29 @@ export default async function ArticlePage({ params }: { params: { slug: string }
   const article = await getArticleBySlugDB(decodedSlug);
 
   if (!article) {
+    const redirectTarget = await getArticleRedirectTargetDB(decodedSlug);
+    if (redirectTarget) {
+      permanentRedirect(`/article/${encodeURIComponent(redirectTarget)}`);
+    }
     notFound();
   }
 
   let related: any[] = [];
   let latestArticles: any[] = [];
-  let adsResult: any = [[]];
+  let midAds: any[] = [];
+  let categories: any[] = [];
+  let authorProfile = buildAuthorProfile({ name: article.author });
 
   try {
     const articleDate = article.created_at ? new Date(article.created_at) : new Date();
+    const displayAuthor = normalizeAuthorDisplayName(article.author);
 
-    [related, latestArticles, adsResult] = await Promise.all([
+    [related, latestArticles, midAds, categories, authorProfile] = await Promise.all([
       getRelatedArticlesDB(article.slug, article.category_id, 4),
       getLatestArticlesDB(5),
-      queryRows(
-        `SELECT * FROM advertisements 
-         WHERE (FIND_IN_SET('article_mid', position) > 0 OR position IS NULL OR position = '')
-           AND active = 1 
-           AND (expires_at IS NULL OR expires_at > NOW()) 
-           AND (starts_at IS NULL OR starts_at <= NOW()) 
-           AND COALESCE(starts_at, created_at) <= ? 
-         ORDER BY id DESC`,
-        [articleDate]
-      ).then((rows) => [rows]).catch(() => [[]]),
+      getActiveAdsDB('article_mid', articleDate).catch(() => []),
+      getCategoriesDB().catch(() => []),
+      getAuthorBySlugDB(authorNameToSlug(displayAuthor)).then((p) => p || buildAuthorProfile({ name: displayAuthor })),
     ]);
   } catch (error) {
     console.error('ArticlePage: failed to fetch related data:', error);
@@ -101,11 +117,15 @@ export default async function ArticlePage({ params }: { params: { slug: string }
   const moreArticles = (latestArticles || []).filter((a: any) => a.slug !== article.slug).slice(0, 4);
   const catSlug = article.category_slug || article.category_name?.toLowerCase();
   const tags = article.tagsArray || [];
-  const midAds = Array.isArray(adsResult) && Array.isArray(adsResult[0]) ? adsResult[0] : [];
+  const initialBreakingNews =
+    latestArticles.length > 0
+      ? latestArticles.slice(0, 3).map((a: any) => a.title).filter(Boolean).join(' || ') + ' || '
+      : undefined;
 
   const publishDate = article.created_at ? new Date(article.created_at).toISOString() : new Date().toISOString();
   const modifiedDate = article.updated_at ? new Date(article.updated_at).toISOString() : publishDate;
-  const authorName = article.author || 'Bolta Gurugram Editorial Desk';
+  const authorName = authorProfile.name;
+  const authorUrl = `https://boltagurugram.com/author/${encodeURIComponent(authorProfile.slug)}`;
 
   const articleSchema = {
     '@context': 'https://schema.org',
@@ -115,7 +135,7 @@ export default async function ArticlePage({ params }: { params: { slug: string }
       '@id': `https://boltagurugram.com/article/${article.slug}`,
     },
     headline: article.title,
-    description: article.excerpt || article.meta_description || article.title,
+    description: resolveArticleDescription(article),
     image: [
       article.image_url || 'https://boltagurugram.com/logo.png',
     ],
@@ -125,8 +145,8 @@ export default async function ArticlePage({ params }: { params: { slug: string }
       {
         '@type': 'Person',
         name: authorName,
-        jobTitle: 'News Reporter',
-        url: 'https://boltagurugram.com/about',
+        jobTitle: authorProfile.role,
+        url: authorUrl,
       },
     ],
     publisher: {
@@ -170,6 +190,7 @@ export default async function ArticlePage({ params }: { params: { slug: string }
 
   return (
     <div style={{ backgroundColor: 'var(--bg-color)', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <AdSenseScript />
       <ArticleView slug={article.slug} />
       <script
         type="application/ld+json"
@@ -179,7 +200,11 @@ export default async function ArticlePage({ params }: { params: { slug: string }
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <Header />
+      <Header
+        initialCategories={categories}
+        initialBreakingNews={initialBreakingNews}
+        activeCategorySlug={catSlug || null}
+      />
 
       <main style={{ maxWidth: '1200px', margin: '2rem auto', padding: '0 1rem', flex: 1, width: '100%' }}>
 
@@ -206,11 +231,15 @@ export default async function ArticlePage({ params }: { params: { slug: string }
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-color)', borderBottom: '1px solid var(--border-color)', padding: '1rem 0', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: '#e5e7eb', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', color: 'var(--text-light)', flexShrink: 0 }}>{article.author?.split(' ').map((n: string) => n[0]).join('')}</div>
-                <div>
-                  <p style={{ fontWeight: 'bold', margin: 0 }}>{article.author}</p>
-                  <p style={{ color: 'var(--text-light)', fontSize: '0.85rem', margin: 0 }}>Published on {article.date} • {article.read_time} read</p>
-                </div>
+                <Link href={`/author/${encodeURIComponent(authorProfile.slug)}`} style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                  <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: '#e5e7eb', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', color: 'var(--text-light)', flexShrink: 0 }}>
+                    {authorName.split(' ').map((n: string) => n[0]).join('')}
+                  </div>
+                  <div>
+                    <p style={{ fontWeight: 'bold', margin: 0, color: 'var(--text-dark)' }}>{authorName}</p>
+                    <p style={{ color: 'var(--text-light)', fontSize: '0.85rem', margin: 0 }}>Published on {article.date} • {article.read_time} read</p>
+                  </div>
+                </Link>
               </div>
 
               {/* Social Share Buttons */}
@@ -311,8 +340,12 @@ export default async function ArticlePage({ params }: { params: { slug: string }
               </div>
             )}
 
-            {/* Article Body with Mid Ad */}
-            <ArticleContentWithAd content={article.content || ''} midAds={midAds} />
+            {/* Article Body with Mid Ad & Internal Related Links */}
+            <ArticleContentWithAd
+              content={article.content || ''}
+              midAds={midAds}
+              relatedArticles={related.length > 0 ? related : moreArticles}
+            />
 
 
 
@@ -328,15 +361,18 @@ export default async function ArticlePage({ params }: { params: { slug: string }
 
             {/* Author Transparency Box (E-E-A-T) */}
             <div style={{ backgroundColor: '#f8fafc', borderRadius: '8px', padding: '1.25rem', marginTop: '2rem', border: '1px solid #e2e8f0', display: 'flex', gap: '1rem', alignItems: 'center' }}>
-              <div style={{ width: '52px', height: '52px', borderRadius: '50%', backgroundColor: 'var(--primary-color)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '1.2rem', flexShrink: 0 }}>
+              <Link href={`/author/${encodeURIComponent(authorProfile.slug)}`} style={{ width: '52px', height: '52px', borderRadius: '50%', backgroundColor: 'var(--primary-color)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '1.2rem', flexShrink: 0 }}>
                 {authorName.charAt(0)}
-              </div>
+              </Link>
               <div>
                 <h4 style={{ margin: '0 0 0.25rem 0', fontSize: '1rem', fontWeight: 'bold', color: 'var(--text-dark)' }}>
-                  Reported by {authorName}
+                  Reported by <Link href={`/author/${encodeURIComponent(authorProfile.slug)}`} style={{ color: 'var(--text-dark)', textDecoration: 'underline' }}>{authorName}</Link>
                 </h4>
+                <p style={{ margin: '0 0 0.25rem 0', fontSize: '0.8rem', color: 'var(--primary-color)', fontWeight: '600' }}>
+                  {authorProfile.role}
+                </p>
                 <p style={{ margin: 0, fontSize: '0.85rem', color: '#64748b', lineHeight: '1.5' }}>
-                  Journalist covering Gurugram administration, civic affairs, police investigations, and Haryana news. Verified under Bolta Gurugram&apos;s <Link href="/editorial-policy" style={{ color: 'var(--primary-color)', fontWeight: '600' }}>Editorial Policy</Link>.
+                  {authorProfile.bio} Verified under Bolta Gurugram&apos;s <Link href="/editorial-policy" style={{ color: 'var(--primary-color)', fontWeight: '600' }}>Editorial Policy</Link>.
                 </p>
               </div>
             </div>
@@ -368,12 +404,7 @@ export default async function ArticlePage({ params }: { params: { slug: string }
             </div>
 
             {/* Newsletter box */}
-            <div style={{ backgroundColor: '#111827', color: 'white', borderRadius: '8px', padding: '1.5rem', textAlign: 'center' }}>
-              <h3 style={{ fontSize: '1.2rem', fontWeight: 'bold', marginBottom: '0.5rem' }}>Never Miss an Update</h3>
-              <p style={{ fontSize: '0.85rem', color: '#9ca3af', marginBottom: '1rem' }}>Get breaking news delivered straight to your inbox.</p>
-              <input type="email" placeholder="Email address" style={{ width: '100%', padding: '0.75rem', borderRadius: '4px', border: 'none', marginBottom: '0.5rem', outline: 'none', boxSizing: 'border-box' }} />
-              <button style={{ width: '100%', backgroundColor: 'var(--primary-color)', color: 'white', border: 'none', padding: '0.75rem', borderRadius: '4px', fontWeight: 'bold', cursor: 'pointer' }}>Subscribe</button>
-            </div>
+            <NewsletterBox variant="sidebar" />
 
             <div style={{ backgroundColor: 'white', borderRadius: '8px', padding: '1rem', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
               <AdBanner position="sidebar" articleDate={article.created_at} />

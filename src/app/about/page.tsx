@@ -2,9 +2,13 @@ import { Metadata } from 'next';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Link from 'next/link';
+import AdSenseScript from '@/components/AdSenseScript';
+import { ADSENSE_META_OTHER } from '@/lib/adsense';
+import { WHATSAPP_CHANNEL_URL } from '@/lib/social-links';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/about' },
+  other: ADSENSE_META_OTHER,
   title: 'About Us | Bolta Gurugram',
   description: 'गुरुग्राम और हरियाणा की सबसे विश्वसनीय डिजिटल हिंदी न्यूज़ वेबसाइट।',
 };
@@ -12,6 +16,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <div style={{ backgroundColor: 'var(--bg-color)', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <AdSenseScript />
       <Header />
 
       <main style={{ maxWidth: '900px', margin: '3rem auto', padding: '0 1.5rem', flex: 1, width: '100%', boxSizing: 'border-box' }}>
@@ -85,7 +90,8 @@ export default function AboutPage() {
               हमारी संपादकीय नीति पूरी तरह स्वतंत्र है। हम किसी भी राजनीतिक दल, कॉर्पोरेट संस्था या बाहरी दबाव के अधीन नहीं हैं।
             </p>
             <p style={{ fontSize: '1.05rem', lineHeight: '1.7', color: '#4b5563', fontStyle: 'italic', margin: 0 }}>
-              Our editorial team comprises experienced journalists and local reporters deeply rooted in the Gurugram and Haryana region. Every story published on Bolta Gurugram goes through an editorial review process to ensure accuracy and fairness.
+              Our editorial team comprises experienced journalists and local reporters deeply rooted in the Gurugram and Haryana region. Every story published on Bolta Gurugram goes through an editorial review process to ensure accuracy and fairness.{' '}
+              <Link href="/authors" style={{ color: 'var(--primary-color)', fontWeight: '600', fontStyle: 'normal' }}>Meet our editorial team →</Link>
             </p>
           </div>
 
@@ -120,7 +126,7 @@ export default function AboutPage() {
               <div style={{ marginTop: '0.5rem' }}>
                 📱 <strong>WhatsApp News Tips:</strong><br />
                 <div style={{ display: 'flex', gap: '1rem', marginTop: '0.5rem', flexWrap: 'wrap' }}>
-                  <a href="https://wa.me/919899345464" target="_blank" rel="noopener noreferrer" style={{ backgroundColor: '#25D366', color: 'white', padding: '0.5rem 1rem', borderRadius: '4px', textDecoration: 'none', fontWeight: 'bold', fontSize: '0.9rem' }}>WhatsApp Chat 1</a>
+                  <a href="https://wa.me/919717695232" target="_blank" rel="noopener noreferrer" style={{ backgroundColor: '#25D366', color: 'white', padding: '0.5rem 1rem', borderRadius: '4px', textDecoration: 'none', fontWeight: 'bold', fontSize: '0.9rem' }}>WhatsApp Chat 1</a>
                   <a href="https://wa.me/918010878256" target="_blank" rel="noopener noreferrer" style={{ backgroundColor: '#25D366', color: 'white', padding: '0.5rem 1rem', borderRadius: '4px', textDecoration: 'none', fontWeight: 'bold', fontSize: '0.9rem' }}>WhatsApp Chat 2</a>
                 </div>
               </div>
@@ -149,6 +155,7 @@ export default function AboutPage() {
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginTop: '1rem' }}>
               <a href="https://youtube.com/@boltagurugram?si=3svBMOKcdBsMfoeT" target="_blank" rel="noopener noreferrer" style={{ backgroundColor: '#FF0000', color: 'white', padding: '0.6rem 1.2rem', borderRadius: '6px', textDecoration: 'none', fontWeight: 'bold', fontSize: '0.9rem' }}>YouTube</a>
               <a href="https://www.facebook.com/share/1D3Z7etPtB/" target="_blank" rel="noopener noreferrer" style={{ backgroundColor: '#1877F2', color: 'white', padding: '0.6rem 1.2rem', borderRadius: '6px', textDecoration: 'none', fontWeight: 'bold', fontSize: '0.9rem' }}>Facebook</a>
+              <a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: '#25D366', color: 'white', padding: '0.6rem 1.2rem', borderRadius: '6px', textDecoration: 'none', fontWeight: 'bold', fontSize: '0.9rem' }}>WhatsApp</a>
               <a href="https://x.com/BoltaGurugram" target="_blank" rel="noopener noreferrer" style={{ backgroundColor: '#000000', color: 'white', padding: '0.6rem 1.2rem', borderRadius: '6px', textDecoration: 'none', fontWeight: 'bold', fontSize: '0.9rem' }}>Twitter / X</a>
             </div>
             

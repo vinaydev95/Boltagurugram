@@ -76,3 +76,23 @@ test('cache size stays bounded as new URLs are requested', async () => {
   assert.equal(await cache.get('first', async () => { calls += 1; return 'reloaded'; }), 'reloaded');
   assert.equal(calls, 1);
 });
+
+test('delete and invalidatePrefix evict targeted cached entries', async () => {
+  const cache = new QueryCache();
+  await cache.get('article_foo', async () => 'foo');
+  await cache.get('cat_city_10_0', async () => ['a']);
+  await cache.get('latest_14', async () => ['b']);
+
+  cache.delete('article_foo');
+  cache.invalidatePrefix('cat_');
+
+  let reloadedFoo = 0;
+  let reloadedCat = 0;
+  let reloadedLatest = 0;
+  assert.equal(await cache.get('article_foo', async () => { reloadedFoo += 1; return 'foo2'; }), 'foo2');
+  assert.deepEqual(await cache.get('cat_city_10_0', async () => { reloadedCat += 1; return ['c']; }), ['c']);
+  assert.deepEqual(await cache.get('latest_14', async () => { reloadedLatest += 1; return ['x']; }), ['b']);
+  assert.equal(reloadedFoo, 1);
+  assert.equal(reloadedCat, 1);
+  assert.equal(reloadedLatest, 0);
+});

@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { WHATSAPP_CHANNEL_URL } from '@/lib/social-links';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/privacy-policy' },
@@ -254,12 +255,10 @@ export default function PrivacyPolicyPage() {
                 <div>📧 <strong>Email:</strong> <a href="mailto:boltagurugram@gmail.com" style={{ color: 'var(--primary-color)' }}>boltagurugram@gmail.com</a></div>
                 <div>📞 <strong>Phone:</strong> +919717695232</div>
                 <div>📍 <strong>Address:</strong> Model Town, Gurugram, Haryana 122001, India</div>
-                <div>💬 <strong>WhatsApp Channel:</strong> <a href="https://chat.whatsapp.com/ELoDOoOJQ2yBqmImUCv5Lr?mode=ems_wa_te/r/1J2EV97E6g/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary-color)' }}>Channel Link</a></div>
+                <div>💬 <strong>WhatsApp Channel:</strong> <a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary-color)' }}>Channel Link</a></div>
                 <div>▶️ <strong>YouTube:</strong> <a href="https://youtube.com/@boltagurugram?si=3svBMOKcdBsMfoeT" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary-color)' }}>YouTube Link</a></div>
-               
-              </div>
+               </div>
             </div>
-
           </div>
 
           <p style={{ textAlign: 'center', color: 'var(--text-light)', fontSize: '0.9rem', marginTop: '4rem', borderTop: '1px solid #e5e7eb', paddingTop: '1.5rem' }}>

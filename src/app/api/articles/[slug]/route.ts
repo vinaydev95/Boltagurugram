@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import pool from '@/lib/db';
+import { normalizeAuthorDisplayName } from '@/lib/author';
+import { createArticleSlug, truncateUtf8ByBytes } from '@/lib/slug';
+import { revalidateArticleRoutes } from '@/lib/revalidation';
 import { RowDataPacket, ResultSetHeader } from 'mysql2';
 
 // GET /api/articles/[slug] — Fetch single article by slug
@@ -59,12 +62,14 @@ export async function PUT(
   try {
     const decodedSlug = decodeURIComponent(params.slug);
     const body = await request.json();
-    const { title, excerpt, content, image_url, meta_title, meta_description, category_ids, author, status, tags, featured, read_time } = body;
+    const { title, excerpt, content, image_url, meta_title, url_slug, meta_description, category_ids, author, status, tags, featured, read_time } = body;
     const category_id = Array.isArray(category_ids) && category_ids.length > 0 ? category_ids[0] : null;
 
-    // Check if article exists
+    // Check if article exists (and capture previous title and category slug for revalidation)
     const [existing] = await pool.query<RowDataPacket[]>(
-      'SELECT id FROM articles WHERE slug = ?',
+      `SELECT a.id, a.title, c.slug as category_slug
+       FROM articles a LEFT JOIN categories c ON a.category_id = c.id
+       WHERE a.slug = ?`,
       [decodedSlug]
     );
 
@@ -75,13 +80,28 @@ export async function PUT(
     // Build update query dynamically
     const updates: string[] = [];
     const updateParams: (string | number | boolean | null)[] = [];
+    let finalSlug = decodedSlug;
+
+    if (typeof url_slug === 'string' && url_slug.trim().length > 0) {
+      const requestedSlug = createArticleSlug(title || existing[0].title, url_slug.trim(), 180);
+      if (requestedSlug !== decodedSlug) {
+        const [conflict] = await pool.query<RowDataPacket[]>(
+          'SELECT id FROM articles WHERE slug = ? AND id != ?',
+          [requestedSlug, existing[0].id]
+        );
+        finalSlug =
+          conflict.length > 0
+            ? `${truncateUtf8ByBytes(requestedSlug, 165)}-${existing[0].id}`
+            : requestedSlug;
+        updates.push('slug = ?');
+        updateParams.push(finalSlug);
+      }
+    }
 
     if (title !== undefined) {
       updates.push('title = ?');
       updateParams.push(title);
-      // NOTE: Slug is intentionally NOT updated when title changes.
-      // Changing the slug would break existing links and can cause
-      // duplicate key errors with non-ASCII (e.g. Hindi) titles.
+      // NOTE: Slug stays stable when only headline changes unless url_slug is explicitly sent.
     }
     if (excerpt !== undefined) { updates.push('excerpt = ?'); updateParams.push(excerpt); }
     if (content !== undefined) { updates.push('content = ?'); updateParams.push(content); }
@@ -89,7 +109,7 @@ export async function PUT(
     if (meta_title !== undefined) { updates.push('meta_title = ?'); updateParams.push(meta_title); }
     if (meta_description !== undefined) { updates.push('meta_description = ?'); updateParams.push(meta_description); }
     if (category_id !== undefined) { updates.push('category_id = ?'); updateParams.push(category_id); }
-    if (author !== undefined) { updates.push('author = ?'); updateParams.push(author); }
+    if (author !== undefined) { updates.push('author = ?'); updateParams.push(normalizeAuthorDisplayName(author)); }
     if (status !== undefined) { updates.push('status = ?'); updateParams.push(status); }
     if (tags !== undefined) { updates.push('tags = ?'); updateParams.push(tags); }
     if (featured !== undefined) { updates.push('featured = ?'); updateParams.push(featured); }
@@ -104,6 +124,25 @@ export async function PUT(
       `UPDATE articles SET ${updates.join(', ')} WHERE slug = ?`,
       updateParams
     );
+
+    if (finalSlug !== decodedSlug) {
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS article_redirects (
+          old_slug VARCHAR(255) PRIMARY KEY,
+          target_slug VARCHAR(255) NOT NULL,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+      `);
+      await pool.query(
+        'INSERT INTO article_redirects (old_slug, target_slug) VALUES (?, ?) ON DUPLICATE KEY UPDATE target_slug = VALUES(target_slug)',
+        [decodedSlug, finalSlug]
+      );
+      await pool.query(
+        'UPDATE article_redirects SET target_slug = ? WHERE target_slug = ?',
+        [finalSlug, decodedSlug]
+      );
+      await pool.query('DELETE FROM article_redirects WHERE old_slug = target_slug');
+    }
 
     // Sync article_categories table
     if (Array.isArray(category_ids)) {
@@ -122,6 +161,11 @@ export async function PUT(
        WHERE a.id = ?`,
       [existing[0].id]
     );
+
+    revalidateArticleRoutes(decodedSlug, [existing[0].category_slug, updated[0]?.category_slug]);
+    if (finalSlug !== decodedSlug) {
+      revalidateArticleRoutes(finalSlug, [existing[0].category_slug, updated[0]?.category_slug]);
+    }
 
     return NextResponse.json({ success: true, article: updated[0] });
   } catch (error: any) {
@@ -155,6 +199,13 @@ export async function DELETE(
       return NextResponse.json({ error: 'Permission denied: Only admin can delete articles' }, { status: 403 });
     }
 
+    const [existing] = await pool.query<RowDataPacket[]>(
+      `SELECT c.slug as category_slug
+       FROM articles a LEFT JOIN categories c ON a.category_id = c.id
+       WHERE a.slug = ?`,
+      [decodedSlug]
+    );
+
     const [result] = await pool.query<ResultSetHeader>(
       'DELETE FROM articles WHERE slug = ?',
       [decodedSlug]
@@ -163,6 +214,8 @@ export async function DELETE(
     if (result.affectedRows === 0) {
       return NextResponse.json({ error: 'Article not found' }, { status: 404 });
     }
+
+    revalidateArticleRoutes(decodedSlug, [existing[0]?.category_slug]);
 
     return NextResponse.json({ success: true, message: 'Article deleted' });
   } catch (error: any) {

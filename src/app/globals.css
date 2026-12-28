@@ -249,6 +249,43 @@ ul {
   height: 400px;
   background-color: #1f2937;
   cursor: pointer;
+  background-size: cover;
+  background-position: center;
+}
+
+/* Accessible breaking news ticker (replaces deprecated marquee) */
+.breaking-ticker-viewport {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.breaking-ticker-track {
+  display: inline-block;
+  padding-left: 100%;
+  animation: breaking-ticker-scroll 28s linear infinite;
+}
+
+.breaking-ticker-viewport:hover .breaking-ticker-track {
+  animation-play-state: paused;
+}
+
+@keyframes breaking-ticker-scroll {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breaking-ticker-track {
+    padding-left: 0;
+    animation: none;
+    white-space: normal;
+  }
 }
 
 /* Article featured image */
@@ -554,6 +591,7 @@ ul {
 .share-btn {
   transition: transform 0.2s ease-in-out !important;
 }
+
 .share-btn:hover {
   transform: scale(1.1) !important;
-}
+}

@@ -106,7 +106,7 @@ export default function EditorialPolicyPage() {
                 <div>👤 <strong>Grievance Officer:</strong> Sahil Manchanda</div>
                 <div>🏢 <strong>Designation:</strong> Editor & Grievance Redressal Officer</div>
                 <div>📧 <strong>Grievance Email:</strong> <a href="mailto:boltagurugram@gmail.com" style={{ color: 'var(--primary-color)', fontWeight: 'bold' }}>boltagurugram@gmail.com</a></div>
-                <div>📞 <strong>Contact Phone:</strong> +91 9899345464</div>
+                <div>📞 <strong>Contact Phone:</strong> +91 9717695232</div>
                 <div>📍 <strong>Address for Grievance Correspondence:</strong> Model Town, Gurugram, Haryana 122001, India</div>
                 <div>⏱️ <strong>Resolution Timeframe:</strong> Acknowledgement within 24 hours; decision within 15 days as mandated by IT Rules 2021.</div>
               </div>
@@ -118,20 +118,20 @@ export default function EditorialPolicyPage() {
                 6. Editorial Leadership (संपादकीय नेतृत्व)
               </h2>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1rem', marginTop: '1rem' }}>
-                <div style={{ padding: '1.25rem', border: '1px solid #e5e7eb', borderRadius: '8px', backgroundColor: '#f9fafb' }}>
+                <Link href="/author/sahil-manchanda" style={{ display: 'block', padding: '1.25rem', border: '1px solid #e5e7eb', borderRadius: '8px', backgroundColor: '#f9fafb' }}>
                   <h4 style={{ fontWeight: 'bold', margin: '0 0 0.25rem 0', color: 'var(--text-dark)', fontSize: '1.1rem' }}>Sahil Manchanda</h4>
                   <p style={{ color: 'var(--primary-color)', fontWeight: '600', fontSize: '0.85rem', margin: '0 0 0.5rem 0' }}>Editor-in-Chief & Lead Reporter</p>
                   <p style={{ fontSize: '0.85rem', color: '#4b5563', margin: 0 }}>
                     Over 5 years of local reporting experience covering Gurugram administration, civic issues, police beat, and Haryana political developments.
                   </p>
-                </div>
-                <div style={{ padding: '1.25rem', border: '1px solid #e5e7eb', borderRadius: '8px', backgroundColor: '#f9fafb' }}>
+                </Link>
+                <Link href="/author/editorial-desk" style={{ display: 'block', padding: '1.25rem', border: '1px solid #e5e7eb', borderRadius: '8px', backgroundColor: '#f9fafb' }}>
                   <h4 style={{ fontWeight: 'bold', margin: '0 0 0.25rem 0', color: 'var(--text-dark)', fontSize: '1.1rem' }}>Editorial Desk</h4>
                   <p style={{ color: 'var(--primary-color)', fontWeight: '600', fontSize: '0.85rem', margin: '0 0 0.5rem 0' }}>Desk Editors & Digital Content Team</p>
                   <p style={{ fontSize: '0.85rem', color: '#4b5563', margin: 0 }}>
                     Dedicated team verifying breaking news, city updates, social interest stories, and community developments across Haryana.
                   </p>
-                </div>
+                </Link>
               </div>
             </div>
 

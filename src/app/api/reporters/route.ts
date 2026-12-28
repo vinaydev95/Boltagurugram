@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import pool from '@/lib/db';
+import { revalidateReporterRoutes } from '@/lib/revalidation';
 import { RowDataPacket, ResultSetHeader } from 'mysql2';
 
 export const dynamic = 'force-dynamic';
@@ -51,6 +52,8 @@ export async function POST(request: NextRequest) {
       'SELECT * FROM reporters WHERE id = ?',
       [result.insertId]
     );
+
+    revalidateReporterRoutes();
 
     return NextResponse.json({ success: true, reporter: newReporter[0] }, { status: 201 });
   } catch (error) {

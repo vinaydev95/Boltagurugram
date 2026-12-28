@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import pool from '@/lib/db';
+import { revalidateReporterRoutes } from '@/lib/revalidation';
 import { RowDataPacket, ResultSetHeader } from 'mysql2';
 
 // GET /api/reporters/[id] — Fetch single reporter
@@ -133,6 +134,8 @@ export async function PUT(
       [id]
     );
 
+    revalidateReporterRoutes();
+
     return NextResponse.json({ success: true, reporter: updated[0] });
   } catch (error: any) {
     console.error('PUT /api/reporters/[id] error:', error);
@@ -167,9 +170,9 @@ export async function DELETE(
     try {
       await connection.beginTransaction();
 
-      // Reset articles author to 'Admin'
+      // Reset articles author to 'Editorial Desk' instead of a generic 'Admin' label
       await connection.query(
-        "UPDATE articles SET author = 'Admin' WHERE author = ?",
+        "UPDATE articles SET author = 'Editorial Desk' WHERE author = ?",
         [reporterName]
       );
 
@@ -182,6 +185,8 @@ export async function DELETE(
     } finally {
       connection.release();
     }
+
+    revalidateReporterRoutes();
 
     return NextResponse.json({ success: true, message: 'Reporter deleted successfully' });
   } catch (error: any) {

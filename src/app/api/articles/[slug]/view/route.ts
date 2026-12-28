@@ -1,14 +1,30 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { incrementArticleViewsDB } from '@/lib/db-queries';
+import { isBotUserAgent } from '@/lib/bot-filter';
 
 export const dynamic = 'force-dynamic';
 
+function safeDecodeSlug(raw: string): string {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
 export async function POST(
-  _request: Request,
+  request: NextRequest,
   { params }: { params: { slug: string } }
 ) {
   try {
-    await incrementArticleViewsDB(params.slug);
+    if (isBotUserAgent(request.headers.get('user-agent'))) {
+      return new NextResponse(null, {
+        status: 204,
+        headers: { 'Cache-Control': 'no-store' },
+      });
+    }
+
+    await incrementArticleViewsDB(safeDecodeSlug(params.slug));
     return new NextResponse(null, {
       status: 204,
       headers: { 'Cache-Control': 'no-store' },

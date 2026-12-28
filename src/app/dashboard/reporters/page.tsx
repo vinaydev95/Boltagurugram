@@ -75,8 +75,8 @@ export default function ReportersPage() {
       name: name.trim(),
       email: email.trim(),
       password: password.trim(),
-      role: 'Reporter',
-      bio: null,
+      role: role.trim() || 'Reporter',
+      bio: bio.trim() || null,
     };
 
     try {
@@ -123,7 +123,7 @@ export default function ReportersPage() {
   const handleDelete = async (reporter: Reporter) => {
     if (
       !confirm(
-        `Are you sure you want to delete ${reporter.name}? Any articles they wrote will show as written by 'Admin'.`
+        `Are you sure you want to delete ${reporter.name}? Any articles they wrote will show as written by 'Editorial Desk'.`
       )
     ) {
       return;
@@ -196,7 +196,9 @@ export default function ReportersPage() {
               padding: '2rem',
               borderRadius: '8px',
               width: '95%',
-              maxWidth: '450px',
+              maxWidth: '500px',
+              maxHeight: '90vh',
+              overflowY: 'auto',
               boxShadow: '0 10px 30px rgba(0,0,0,0.2)',
               boxSizing: 'border-box',
             }}
@@ -259,7 +261,47 @@ export default function ReportersPage() {
               />
             </div>
 
+            <div style={{ marginBottom: '1rem' }}>
+              <label style={{ display: 'block', marginBottom: '0.25rem', fontSize: '0.9rem', fontWeight: '500' }}>Role / Designation</label>
+              <input
+                type="text"
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                placeholder="Reporter, Senior Correspondent, Desk Editor..."
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  borderRadius: '6px',
+                  border: '1px solid var(--border-color)',
+                  outline: 'none',
+                  fontSize: '1rem',
+                  boxSizing: 'border-box',
+                }}
+              />
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-light)', marginTop: '0.25rem' }}>
+                Shown on public author profile. Leave as Reporter/Correspondent unless granting full admin access.
+              </div>
+            </div>
 
+            <div style={{ marginBottom: '1.25rem' }}>
+              <label style={{ display: 'block', marginBottom: '0.25rem', fontSize: '0.9rem', fontWeight: '500' }}>Public Author Bio</label>
+              <textarea
+                rows={3}
+                value={bio}
+                onChange={(e) => setBio(e.target.value)}
+                placeholder="Brief editorial background, beats covered, and Gurugram/NCR reporting experience..."
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  borderRadius: '6px',
+                  border: '1px solid var(--border-color)',
+                  outline: 'none',
+                  fontSize: '0.95rem',
+                  boxSizing: 'border-box',
+                  resize: 'vertical',
+                }}
+              />
+            </div>
 
             <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>
               <button
@@ -331,6 +373,9 @@ export default function ReportersPage() {
                     </div>
                     <div>
                       <div style={{ fontWeight: '600' }}>{reporter.name}</div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-light)' }}>
+                        {reporter.role || 'Reporter'} • {reporter.bio ? 'Bio set' : 'No bio added'}
+                      </div>
                     </div>
                   </td>
                   <td style={{ padding: '1rem 1.5rem', color: 'var(--text-light)' }}>{reporter.email}</td>

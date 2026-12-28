@@ -65,4 +65,23 @@ export class QueryCache {
     this.pending.set(key, request);
     return request;
   }
+
+  /** Remove a single cache entry by exact key. */
+  delete(key: string): void {
+    this.entries.delete(key);
+  }
+
+  /** Remove all cache entries whose keys start with any of the given prefixes. */
+  invalidatePrefix(...prefixes: string[]): void {
+    for (const key of Array.from(this.entries.keys())) {
+      if (prefixes.some((prefix) => key.startsWith(prefix))) {
+        this.entries.delete(key);
+      }
+    }
+  }
+
+  /** Clear all cached entries. */
+  clear(): void {
+    this.entries.clear();
+  }
 }

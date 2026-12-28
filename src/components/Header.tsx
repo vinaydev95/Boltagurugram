@@ -6,6 +6,8 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { Search, Youtube, Facebook } from 'lucide-react';
 import XIcon from './XIcon';
+import WhatsAppIcon from './WhatsAppIcon';
+import { WHATSAPP_CHANNEL_URL } from '@/lib/social-links';
 
 interface Category {
   id: number;
@@ -26,17 +28,49 @@ const DEFAULT_CATEGORIES: Category[] = [
 let globalCategories: Category[] | null = DEFAULT_CATEGORIES;
 let globalBreaking: string | null = null;
 
-export default function Header() {
+interface HeaderProps {
+  initialCategories?: Category[];
+  initialBreakingNews?: string;
+  activeCategorySlug?: string | null;
+}
+
+export default function Header({
+  initialCategories,
+  initialBreakingNews,
+  activeCategorySlug: initialActiveCategorySlug,
+}: HeaderProps = {}) {
   const { user, isLoading, logout } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
-  const [breakingNews, setBreakingNews] = useState<string>(globalBreaking || 'Loading breaking news...');
+  const [breakingNews, setBreakingNews] = useState<string>(
+    initialBreakingNews || globalBreaking || 'Bolta Gurugram — Latest Gurugram & Haryana News Updates'
+  );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [categories, setCategories] = useState<Category[]>(globalCategories || []);
-  const [activeCategorySlug, setActiveCategorySlug] = useState<string | null>(null);
+  const [categories, setCategories] = useState<Category[]>(
+    initialCategories && initialCategories.length > 0 ? initialCategories : (globalCategories || [])
+  );
+  const [activeCategorySlug, setActiveCategorySlug] = useState<string | null>(
+    initialActiveCategorySlug ?? null
+  );
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePathname() || '';
 
   useEffect(() => {
+    if (initialCategories && initialCategories.length > 0) {
+      globalCategories = initialCategories;
+    }
+  }, [initialCategories]);
+
+  useEffect(() => {
+    if (initialBreakingNews) {
+      globalBreaking = initialBreakingNews;
+    }
+  }, [initialBreakingNews]);
+
+  useEffect(() => {
+    if (initialActiveCategorySlug !== undefined) {
+      setActiveCategorySlug(initialActiveCategorySlug);
+      return;
+    }
     if (pathname.startsWith('/category/')) {
       setActiveCategorySlug(pathname.split('/')[2]);
     } else if (pathname.startsWith('/article/')) {
@@ -52,9 +86,10 @@ export default function Header() {
     } else {
       setActiveCategorySlug(null);
     }
-  }, [pathname]);
+  }, [pathname, initialActiveCategorySlug]);
 
   useEffect(() => {
+    if (initialBreakingNews) return;
     async function fetchBreaking() {
       try {
         const res = await fetch('/api/articles?limit=3');
@@ -63,17 +98,16 @@ export default function Header() {
           const newsStr = data.articles.map((a: any) => a.title).join(' || ');
           globalBreaking = newsStr + ' || ';
           setBreakingNews(globalBreaking);
-        } else {
-          setBreakingNews('No breaking news at the moment.');
         }
-      } catch (err) {
-        setBreakingNews('Failed to load breaking news.');
+      } catch {
+        // Retain fallback headline text when ticker fetch fails.
       }
     }
     fetchBreaking();
-  }, []);
+  }, [initialBreakingNews]);
 
   useEffect(() => {
+    if (initialCategories && initialCategories.length > 0) return;
     async function fetchCategories() {
       try {
         const res = await fetch('/api/categories');
@@ -87,7 +121,7 @@ export default function Header() {
       }
     }
     fetchCategories();
-  }, []);
+  }, [initialCategories]);
 
   const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && searchQuery.trim()) {
@@ -102,11 +136,9 @@ export default function Header() {
       <div style={{ backgroundColor: 'var(--primary-color)', color: 'white', padding: '0.5rem 1rem', fontSize: '0.85rem' }}>
         <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', alignItems: 'center' }}>
           <span style={{ fontWeight: 'bold', backgroundColor: 'white', color: 'var(--primary-color)', padding: '0.2rem 0.5rem', borderRadius: '3px', marginRight: '1rem', textTransform: 'uppercase', letterSpacing: '0.5px', flexShrink: 0 }}>Breaking</span>
-          {/* @ts-ignore */}
-          <marquee style={{ flex: 1 }}>
-            {breakingNews}
-          {/* @ts-ignore */}
-          </marquee>
+          <div className="breaking-ticker-viewport">
+            <span className="breaking-ticker-track">{breakingNews}</span>
+          </div>
         </div>
       </div>
 
@@ -130,9 +162,7 @@ export default function Header() {
             />
           </div>
 
-          {isLoading ? (
-            <span style={{ padding: '0.5rem 1rem', fontSize: '0.9rem', color: '#9ca3af' }}>...</span>
-          ) : user ? (
+          {!isLoading && user && (
             <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
               <Link
                 href="/dashboard"
@@ -168,22 +198,6 @@ export default function Header() {
                 Logout
               </button>
             </div>
-          ) : (
-            <Link
-              href="/signin"
-              id="header-signin-btn"
-              style={{
-                backgroundColor: 'var(--primary-color)',
-                color: 'white',
-                padding: '0.5rem 1.25rem',
-                borderRadius: '4px',
-                fontSize: '0.9rem',
-                fontWeight: 'bold',
-                transition: 'opacity 0.2s',
-              }}
-            >
-              Sign In
-            </Link>
           )}
         </div>
 
@@ -231,9 +245,9 @@ export default function Header() {
           </ul>
         </nav>
 
-        {/* Mobile auth */}
-        <div style={{ marginTop: '1.5rem' }}>
-          {isLoading ? null : user ? (
+        {/* Mobile auth (only shown to signed-in editorial staff) */}
+        {!isLoading && user && (
+          <div style={{ marginTop: '1.5rem' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)} style={{ display: 'block', textAlign: 'center', backgroundColor: 'var(--text-dark)', color: 'white', padding: '0.75rem', borderRadius: '8px', fontWeight: 'bold' }}>
                 Dashboard
@@ -242,12 +256,8 @@ export default function Header() {
                 Logout
               </button>
             </div>
-          ) : (
-            <Link href="/signin" onClick={() => setMobileMenuOpen(false)} style={{ display: 'block', textAlign: 'center', backgroundColor: 'var(--primary-color)', color: 'white', padding: '0.75rem', borderRadius: '8px', fontWeight: 'bold' }}>
-              Sign In
-            </Link>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* Mobile Social Links */}
         <div style={{ marginTop: '2rem', display: 'flex', justifyContent: 'center', gap: '1.5rem', borderTop: '1px solid var(--border-color)', paddingTop: '1.5rem' }}>
@@ -256,6 +266,9 @@ export default function Header() {
           </a>
           <a href="https://www.facebook.com/share/1D3Z7etPtB/" target="_blank" rel="noopener noreferrer" style={{ color: '#6b7280' }} aria-label="Facebook">
             <Facebook size={24} />
+          </a>
+          <a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" style={{ color: '#6b7280' }} aria-label="WhatsApp">
+            <WhatsAppIcon size={24} />
           </a>
           <a href="https://x.com/BoltaGurugram" target="_blank" rel="noopener noreferrer" style={{ color: '#6b7280' }} aria-label="X / Twitter">
             <XIcon size={24} />
@@ -308,6 +321,9 @@ export default function Header() {
             </a>
             <a href="https://www.facebook.com/share/1D3Z7etPtB/" target="_blank" rel="noopener noreferrer" style={{ color: '#6b7280', transition: 'color 0.2s' }} onMouseOver={(e) => e.currentTarget.style.color = '#3b5998'} onMouseOut={(e) => e.currentTarget.style.color = '#6b7280'} aria-label="Facebook">
               <Facebook size={18} />
+            </a>
+            <a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" style={{ color: '#6b7280', transition: 'color 0.2s' }} onMouseOver={(e) => e.currentTarget.style.color = '#25D366'} onMouseOut={(e) => e.currentTarget.style.color = '#6b7280'} aria-label="WhatsApp">
+              <WhatsAppIcon size={18} />
             </a>
             <a href="https://x.com/BoltaGurugram" target="_blank" rel="noopener noreferrer" style={{ color: '#6b7280', transition: 'color 0.2s' }} onMouseOver={(e) => e.currentTarget.style.color = '#1da1f2'} onMouseOut={(e) => e.currentTarget.style.color = '#6b7280'} aria-label="X / Twitter">
               <XIcon size={18} />

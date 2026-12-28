@@ -1,6 +1,7 @@
 import './globals.css'
 import type { Metadata } from 'next'
 import { AuthProvider } from '@/lib/AuthContext'
+import { WHATSAPP_CHANNEL_URL } from '@/lib/social-links'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://boltagurugram.com'),
@@ -15,14 +16,14 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
-  other: {
-    'google-adsense-account': 'ca-pub-3454649560719666',
-  },
   title: 'Bolta Gurugram | Latest News, Breaking News',
   description: 'Your reliable source for the latest news and updates from Gurugram.',
   icons: {
-    icon: '/favicon.png',
-    shortcut: '/favicon.png',
+    icon: [
+      { url: '/favicon.ico' },
+      { url: '/favicon.png', type: 'image/png' },
+    ],
+    shortcut: '/favicon.ico',
     apple: '/favicon.png',
   },
   openGraph: {
@@ -49,8 +50,6 @@ export const metadata: Metadata = {
   },
 }
 
-const adsenseClientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || 'ca-pub-3454649560719666'
-
 const organizationSchema = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -71,14 +70,14 @@ const organizationSchema = {
         'https://youtube.com/@boltagurugram',
         'https://www.facebook.com/share/1D3Z7etPtB/',
         'https://x.com/BoltaGurugram',
-        'https://whatsapp.com/channel/0029Va5hI9s47XeI8YoEeU11',
+        WHATSAPP_CHANNEL_URL,
       ],
       publishingPrinciples: 'https://boltagurugram.com/editorial-policy',
       correctionsPolicy: 'https://boltagurugram.com/editorial-policy',
       ethicsPolicy: 'https://boltagurugram.com/editorial-policy',
       contactPoint: {
         '@type': 'ContactPoint',
-        telephone: '+91-9899345464',
+        telephone: '+91-9717695232',
         contactType: 'editorial',
         email: 'boltagurugram@gmail.com',
         areaServed: 'IN',
@@ -119,12 +118,6 @@ export default function RootLayout({
   return (
     <html lang="hi">
       <head>
-        {/* Google AdSense Script - Placed in head for raw HTML scrapers */}
-        <script
-          async
-          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClientId}`}
-          crossOrigin="anonymous"
-        />
         {/* RSS Feed auto-discovery for Google News and RSS readers */}
         <link
           rel="alternate"

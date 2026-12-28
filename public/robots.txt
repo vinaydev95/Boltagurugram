@@ -1,10 +1,24 @@
 User-agent: Mediapartners-Google
-Allow: /
-
-User-agent: Googlebot
+Disallow: /api/
+Disallow: /dashboard/
+Disallow: /signin/
+Disallow: /search
 Allow: /
 
 User-agent: AdsBot-Google
+Disallow: /api/
+Disallow: /dashboard/
+Disallow: /signin/
+Disallow: /search
+Allow: /
+
+User-agent: Googlebot
+Disallow: /dashboard/
+Disallow: /signin/
+Disallow: /search
+Allow: /api/articles
+Allow: /api/categories
+Disallow: /api/
 Allow: /
 
 User-agent: *
@@ -14,5 +28,6 @@ Allow: /api/categories
 Disallow: /api/
 Disallow: /dashboard/
 Disallow: /signin/
+Disallow: /search
 
 Sitemap: https://boltagurugram.com/sitemap.xml

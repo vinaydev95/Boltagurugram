@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next';
-import { getAllArticleSlugsForSitemapDB, getCategoriesDB } from '@/lib/db-queries';
+import { getAllArticleSlugsForSitemapDB, getAuthorsDB, getCategoriesDB } from '@/lib/db-queries';
 
 export const revalidate = 3600;
 
@@ -18,6 +18,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: 'monthly' as const,
       priority: 0.5,
+    },
+    {
+      url: `${baseUrl}/authors`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly' as const,
+      priority: 0.6,
     },
     {
       url: `${baseUrl}/contact`,
@@ -52,9 +58,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   // Propagate a cold database failure so ISR retains the previous full sitemap.
-  const [articles, categories] = await Promise.all([
+  const [articles, categories, authors] = await Promise.all([
     getAllArticleSlugsForSitemapDB(),
     getCategoriesDB(),
+    getAuthorsDB().catch(() => []),
   ]);
 
   const articleEntries: MetadataRoute.Sitemap = articles.map((art: any) => ({
@@ -72,5 +79,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'daily' as const,
       priority: 0.8,
     }));
-  return [...staticEntries, ...categoryEntries, ...articleEntries];
+
+  const authorEntries: MetadataRoute.Sitemap = authors.map((author) => ({
+    url: `${baseUrl}/author/${encodeURIComponent(author.slug)}`,
+    lastModified: new Date(),
+    changeFrequency: 'weekly' as const,
+    priority: 0.6,
+  }));
+
+  return [...staticEntries, ...categoryEntries, ...authorEntries, ...articleEntries];
 }
