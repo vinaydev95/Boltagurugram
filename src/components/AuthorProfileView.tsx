@@ -39,6 +39,9 @@ export async function buildAuthorMetadata(rawSlug: string, page: number = 1): Pr
   const baseCanonical = `https://boltagurugram.com/author/${encodeURIComponent(author.slug)}`;
   const canonical = page > 1 ? `${baseCanonical}/page/${page}` : baseCanonical;
   const titleSuffix = page > 1 ? ` - Page ${page}` : '';
+  const avatarFullUrl = author.avatar_url
+    ? (author.avatar_url.startsWith('http') ? author.avatar_url : `https://boltagurugram.com${author.avatar_url}`)
+    : null;
 
   return {
     title: `${author.name}${titleSuffix} | Bolta Gurugram`,
@@ -51,6 +54,7 @@ export async function buildAuthorMetadata(rawSlug: string, page: number = 1): Pr
       url: canonical,
       siteName: 'Bolta Gurugram',
       type: 'profile',
+      ...(avatarFullUrl ? { images: [{ url: avatarFullUrl, width: 384, height: 480, alt: author.name }] } : {}),
     },
   };
 }
@@ -110,6 +114,13 @@ export default async function AuthorProfileView({
       jobTitle: author.role,
       description: author.bio,
       url: `https://boltagurugram.com/author/${author.slug}`,
+      ...(author.avatar_url
+        ? {
+            image: author.avatar_url.startsWith('http')
+              ? author.avatar_url
+              : `https://boltagurugram.com${author.avatar_url}`,
+          }
+        : {}),
       worksFor: {
         '@type': 'NewsMediaOrganization',
         name: 'Bolta Gurugram',
@@ -146,7 +157,7 @@ export default async function AuthorProfileView({
             <img
               src={author.avatar_url}
               alt={author.name}
-              style={{ width: '84px', height: '84px', borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
+              style={{ width: '84px', height: '84px', borderRadius: '50%', objectFit: 'cover', objectPosition: 'center top', backgroundColor: '#ffffff', border: '2px solid #e5e7eb', flexShrink: 0 }}
             />
           ) : (
             <div style={{ width: '84px', height: '84px', borderRadius: '50%', backgroundColor: 'var(--primary-color)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '900', fontSize: '1.85rem', flexShrink: 0 }}>

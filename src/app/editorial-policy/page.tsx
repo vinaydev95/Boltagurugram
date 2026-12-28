@@ -119,8 +119,17 @@ export default function EditorialPolicyPage() {
               </h2>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1rem', marginTop: '1rem' }}>
                 <Link href="/author/sahil-manchanda" style={{ display: 'block', padding: '1.25rem', border: '1px solid #e5e7eb', borderRadius: '8px', backgroundColor: '#f9fafb' }}>
-                  <h4 style={{ fontWeight: 'bold', margin: '0 0 0.25rem 0', color: 'var(--text-dark)', fontSize: '1.1rem' }}>Sahil Manchanda</h4>
-                  <p style={{ color: 'var(--primary-color)', fontWeight: '600', fontSize: '0.85rem', margin: '0 0 0.5rem 0' }}>Editor-in-Chief & Lead Reporter</p>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', marginBottom: '0.6rem' }}>
+                    <img
+                      src="/images/authors/sahil-manchanda.jpg"
+                      alt="Sahil Manchanda"
+                      style={{ width: '52px', height: '52px', borderRadius: '50%', objectFit: 'cover', objectPosition: 'center top', backgroundColor: '#ffffff', border: '2px solid #e5e7eb', flexShrink: 0 }}
+                    />
+                    <div>
+                      <h4 style={{ fontWeight: 'bold', margin: '0 0 0.2rem 0', color: 'var(--text-dark)', fontSize: '1.1rem' }}>Sahil Manchanda</h4>
+                      <p style={{ color: 'var(--primary-color)', fontWeight: '600', fontSize: '0.85rem', margin: 0 }}>Editor-in-Chief &amp; Lead Reporter</p>
+                    </div>
+                  </div>
                   <p style={{ fontSize: '0.85rem', color: '#4b5563', margin: 0 }}>
                     Over 5 years of local reporting experience covering Gurugram administration, civic issues, police beat, and Haryana political developments.
                   </p>

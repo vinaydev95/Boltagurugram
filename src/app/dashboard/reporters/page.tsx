@@ -355,22 +355,40 @@ export default function ReportersPage() {
               {reporters.map((reporter) => (
                 <tr key={reporter.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                   <td style={{ padding: '1rem 1.5rem', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    <div
-                      style={{
-                        width: '32px',
-                        height: '32px',
-                        borderRadius: '50%',
-                        backgroundColor: 'var(--primary-color)',
-                        color: 'white',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontWeight: 'bold',
-                        fontSize: '0.85rem',
-                      }}
-                    >
-                      {reporter.name.split(' ').map((n) => n[0]).join('')}
-                    </div>
+                    {reporter.avatar_url ? (
+                      <img
+                        src={reporter.avatar_url}
+                        alt={reporter.name}
+                        style={{
+                          width: '32px',
+                          height: '32px',
+                          borderRadius: '50%',
+                          objectFit: 'cover',
+                          objectPosition: 'center top',
+                          backgroundColor: '#ffffff',
+                          border: '1px solid var(--border-color)',
+                          flexShrink: 0,
+                        }}
+                      />
+                    ) : (
+                      <div
+                        style={{
+                          width: '32px',
+                          height: '32px',
+                          borderRadius: '50%',
+                          backgroundColor: 'var(--primary-color)',
+                          color: 'white',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontWeight: 'bold',
+                          fontSize: '0.85rem',
+                          flexShrink: 0,
+                        }}
+                      >
+                        {reporter.name.split(' ').map((n) => n[0]).join('')}
+                      </div>
+                    )}
                     <div>
                       <div style={{ fontWeight: '600' }}>{reporter.name}</div>
                       <div style={{ fontSize: '0.78rem', color: 'var(--text-light)' }}>

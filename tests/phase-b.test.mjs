@@ -39,6 +39,7 @@ test('buildAuthorProfile enriches Sahil Manchanda and Editorial Desk defaults', 
   const sahil = authorMod.buildAuthorProfile({ name: 'Sahil Manchanda', role: 'Reporter', bio: null });
   assert.equal(sahil.slug, 'sahil-manchanda');
   assert.equal(sahil.role, 'Editor-in-Chief & Lead Reporter');
+  assert.equal(sahil.avatar_url, '/images/authors/sahil-manchanda.jpg');
   assert.ok(sahil.bio.includes('Gurugram'));
 
   const custom = authorMod.buildAuthorProfile({

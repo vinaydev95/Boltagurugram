@@ -188,7 +188,8 @@ async function run() {
 
       await conn.query(
         `UPDATE reporters
-         SET bio = COALESCE(NULLIF(bio, ''), 'Over 5 years of local reporting experience covering Gurugram administration, civic issues, police beat, and Haryana political developments.')
+         SET bio = COALESCE(NULLIF(bio, ''), 'Over 5 years of local reporting experience covering Gurugram administration, civic issues, police beat, and Haryana political developments.'),
+             avatar_url = COALESCE(NULLIF(avatar_url, ''), '/images/authors/sahil-manchanda.jpg')
          WHERE name = 'Sahil Manchanda'`
       );
 

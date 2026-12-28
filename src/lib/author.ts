@@ -16,10 +16,11 @@ const DEFAULT_EDITORIAL_DESK_PROFILE = {
   email: 'boltagurugram@gmail.com',
 };
 
-const KNOWN_REPORTER_DEFAULTS: Record<string, { role: string; bio: string }> = {
+const KNOWN_REPORTER_DEFAULTS: Record<string, { role: string; bio: string; avatar_url?: string }> = {
   'sahil-manchanda': {
     role: 'Editor-in-Chief & Lead Reporter',
     bio: 'Over 5 years of local reporting experience covering Gurugram administration, civic issues, police beat, and Haryana political developments.',
+    avatar_url: '/images/authors/sahil-manchanda.jpg',
   },
   'editorial-desk': {
     role: DEFAULT_EDITORIAL_DESK_PROFILE.role,
@@ -88,7 +89,7 @@ export function buildAuthorProfile(input: {
     role: normalizedRole,
     bio,
     email: input.email || (slug === 'editorial-desk' ? DEFAULT_EDITORIAL_DESK_PROFILE.email : null),
-    avatar_url: input.avatar_url || null,
+    avatar_url: (input.avatar_url || '').trim() || known?.avatar_url || null,
     article_count: input.article_count ?? 0,
   };
 }

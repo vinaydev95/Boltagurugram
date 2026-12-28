@@ -147,6 +147,13 @@ export default async function ArticlePage({ params }: { params: { slug: string }
         name: authorName,
         jobTitle: authorProfile.role,
         url: authorUrl,
+        ...(authorProfile.avatar_url
+          ? {
+              image: authorProfile.avatar_url.startsWith('http')
+                ? authorProfile.avatar_url
+                : `https://boltagurugram.com${authorProfile.avatar_url}`,
+            }
+          : {}),
       },
     ],
     publisher: {
@@ -232,9 +239,17 @@ export default async function ArticlePage({ params }: { params: { slug: string }
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-color)', borderBottom: '1px solid var(--border-color)', padding: '1rem 0', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                 <Link href={`/author/${encodeURIComponent(authorProfile.slug)}`} style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                  <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: '#e5e7eb', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', color: 'var(--text-light)', flexShrink: 0 }}>
-                    {authorName.split(' ').map((n: string) => n[0]).join('')}
-                  </div>
+                  {authorProfile.avatar_url ? (
+                    <img
+                      src={authorProfile.avatar_url}
+                      alt={authorName}
+                      style={{ width: '48px', height: '48px', borderRadius: '50%', objectFit: 'cover', objectPosition: 'center top', backgroundColor: '#ffffff', border: '1px solid #e5e7eb', flexShrink: 0 }}
+                    />
+                  ) : (
+                    <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: '#e5e7eb', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', color: 'var(--text-light)', flexShrink: 0 }}>
+                      {authorName.split(' ').map((n: string) => n[0]).join('')}
+                    </div>
+                  )}
                   <div>
                     <p style={{ fontWeight: 'bold', margin: 0, color: 'var(--text-dark)' }}>{authorName}</p>
                     <p style={{ color: 'var(--text-light)', fontSize: '0.85rem', margin: 0 }}>Published on {article.date} • {article.read_time} read</p>
@@ -361,8 +376,18 @@ export default async function ArticlePage({ params }: { params: { slug: string }
 
             {/* Author Transparency Box (E-E-A-T) */}
             <div style={{ backgroundColor: '#f8fafc', borderRadius: '8px', padding: '1.25rem', marginTop: '2rem', border: '1px solid #e2e8f0', display: 'flex', gap: '1rem', alignItems: 'center' }}>
-              <Link href={`/author/${encodeURIComponent(authorProfile.slug)}`} style={{ width: '52px', height: '52px', borderRadius: '50%', backgroundColor: 'var(--primary-color)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '1.2rem', flexShrink: 0 }}>
-                {authorName.charAt(0)}
+              <Link href={`/author/${encodeURIComponent(authorProfile.slug)}`} style={{ flexShrink: 0, display: 'inline-flex', textDecoration: 'none' }}>
+                {authorProfile.avatar_url ? (
+                  <img
+                    src={authorProfile.avatar_url}
+                    alt={authorName}
+                    style={{ width: '56px', height: '56px', borderRadius: '50%', objectFit: 'cover', objectPosition: 'center top', backgroundColor: '#ffffff', border: '2px solid #e2e8f0' }}
+                  />
+                ) : (
+                  <div style={{ width: '52px', height: '52px', borderRadius: '50%', backgroundColor: 'var(--primary-color)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '1.2rem' }}>
+                    {authorName.charAt(0)}
+                  </div>
+                )}
               </Link>
               <div>
                 <h4 style={{ margin: '0 0 0.25rem 0', fontSize: '1rem', fontWeight: 'bold', color: 'var(--text-dark)' }}>
