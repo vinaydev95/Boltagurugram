@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getLatestArticlesDB } from '@/lib/db-queries';
+import { resolveAbsoluteAssetUrl } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 600;
@@ -31,7 +32,8 @@ export async function GET() {
     .map((article: any) => {
       const pubDate = article.created_at ? new Date(article.created_at).toUTCString() : new Date().toUTCString();
       const articleUrl = `${baseUrl}/article/${encodeURIComponent(article.slug)}`;
-      const imageUrl = article.image_url || `${baseUrl}/logo.png`;
+      const imageUrl = resolveAbsoluteAssetUrl(article.image_url, '/logo.png', baseUrl);
+      const imageMime = imageUrl.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
       const author = article.author || 'Bolta Gurugram Desk';
       const category = article.category_name || 'General';
 
@@ -43,7 +45,7 @@ export async function GET() {
       <dc:creator><![CDATA[${author}]]></dc:creator>
       <category><![CDATA[${category}]]></category>
       <description><![CDATA[${article.excerpt || article.meta_description || article.title}]]></description>
-      ${article.image_url ? `<enclosure url="${escapeXml(imageUrl)}" type="image/jpeg" length="0" />
+      ${article.image_url ? `<enclosure url="${escapeXml(imageUrl)}" type="${imageMime}" length="0" />
       <media:content url="${escapeXml(imageUrl)}" medium="image" />` : ''}
     </item>`;
     })

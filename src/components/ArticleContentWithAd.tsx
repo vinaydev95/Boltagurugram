@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import AdCarousel from './AdCarousel';
 
@@ -34,12 +35,31 @@ export default function ArticleContentWithAd({
   midAds: any[];
   relatedArticles?: RelatedStory[];
 }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const root = containerRef.current;
+    if (!root) return;
+    // Image load errors do not bubble, so capture them on the container to hide dead inline figures.
+    const handleImageError = (event: Event) => {
+      const target = event.target;
+      if (target instanceof HTMLImageElement) {
+        const figure = target.closest('figure');
+        if (figure) figure.style.display = 'none';
+        else target.style.display = 'none';
+      }
+    };
+    root.addEventListener('error', handleImageError, true);
+    return () => root.removeEventListener('error', handleImageError, true);
+  }, [content]);
+
   const blocks = splitArticleHtmlBlocks(content);
   const inlineRelated = relatedArticles.slice(0, 2);
 
   if (blocks.length < 3 || (midAds.length === 0 && inlineRelated.length === 0)) {
     return (
       <div
+        ref={containerRef}
         className="article-body"
         style={{ lineHeight: '1.8', color: '#374151' }}
         dangerouslySetInnerHTML={{ __html: content }}
@@ -52,7 +72,7 @@ export default function ArticleContentWithAd({
   const secondHalf = blocks.slice(midIndex).join('');
 
   return (
-    <>
+    <div ref={containerRef}>
       <div
         className="article-body"
         style={{ lineHeight: '1.8', color: '#374151' }}
@@ -92,6 +112,6 @@ export default function ArticleContentWithAd({
         style={{ lineHeight: '1.8', color: '#374151' }}
         dangerouslySetInnerHTML={{ __html: secondHalf }}
       />
-    </>
+    </div>
   );
 }

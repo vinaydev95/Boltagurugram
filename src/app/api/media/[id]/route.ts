@@ -51,15 +51,20 @@ export async function DELETE(
 
     const media = rows[0];
 
-    // Check if this file is currently used by an advertisement
-    const [adUsage] = await pool.query<RowDataPacket[]>(
-      'SELECT id, title FROM advertisements WHERE image_url = ?',
-      [media.file_path]
-    );
-    const isUsedByAd = adUsage.length > 0;
+    // Protect S3 objects that are still referenced by live advertisements or articles.
+    const [adUsage, articleUsage] = await Promise.all([
+      pool.query<RowDataPacket[]>(
+        'SELECT id FROM advertisements WHERE image_url = ? LIMIT 1',
+        [media.file_path]
+      ),
+      pool.query<RowDataPacket[]>(
+        'SELECT id FROM articles WHERE image_url = ? OR content LIKE ? LIMIT 1',
+        [media.file_path, `%${media.file_path}%`]
+      ),
+    ]);
+    const isInUse = adUsage[0].length > 0 || articleUsage[0].length > 0;
 
-    // Only delete from S3 if it is NOT used by an advertisement (protects live ads)
-    if (!isUsedByAd) {
+    if (!isInUse) {
       try {
         const region = process.env.AWS_REGION || 'eu-north-1';
         const bucket = process.env.S3_BUCKET_NAME?.trim();

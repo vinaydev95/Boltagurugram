@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import AdBanner from '@/components/AdBanner';
 import AdSenseScript from '@/components/AdSenseScript';
+import ArticleImage from '@/components/ArticleImage';
 import { ADSENSE_META_OTHER } from '@/lib/adsense';
 import {
   getArticlesByCategoryDB,
@@ -140,7 +141,7 @@ export default async function CategoryFeedView({
                   <div
                     className="category-featured"
                     style={{
-                      backgroundImage: featuredArticle.image_url ? `url(${featuredArticle.image_url})` : 'none',
+                      backgroundImage: featuredArticle.image_url ? `url(${featuredArticle.image_url}), url(/images/news-fallback.png)` : 'url(/images/news-fallback.png)',
                     }}
                   >
                     <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '2rem', background: 'linear-gradient(transparent, rgba(0,0,0,0.9))', color: 'white' }}>
@@ -158,7 +159,7 @@ export default async function CategoryFeedView({
                   <Link key={article.id} href={`/article/${article.slug}`}>
                     <article className="category-article">
                       <div className="category-article-img">
-                        {article.image_url && <img src={article.image_url} alt={article.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                        {article.image_url && <ArticleImage src={article.image_url} alt={article.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                         <h3 style={{ fontSize: '1.25rem', fontWeight: 'bold', marginBottom: '0.5rem', lineHeight: '1.3' }}>{article.title}</h3>
@@ -234,7 +235,7 @@ export default async function CategoryFeedView({
                       <Link href={`/article/${item.slug}`}>
                         <div style={{ display: 'flex', gap: '0.75rem', borderBottom: idx !== trending.length - 1 ? '1px solid #f3f4f6' : 'none', paddingBottom: idx !== trending.length - 1 ? '1rem' : '0', cursor: 'pointer' }}>
                           <div style={{ width: '60px', height: '60px', backgroundColor: '#e5e7eb', borderRadius: '4px', flexShrink: 0, overflow: 'hidden' }}>
-                            {item.image_url && <img src={item.image_url} alt={item.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                            {item.image_url && <ArticleImage src={item.image_url} alt={item.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
                           </div>
                           <h4 style={{ fontSize: '0.9rem', fontWeight: 'bold', lineHeight: '1.3' }}>{item.title}</h4>
                         </div>

@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Link from 'next/link';
+import ArticleImage from '@/components/ArticleImage';
 import { getArticlesBySearchDB } from '@/lib/db-queries';
 
 export const dynamic = 'force-dynamic';
@@ -54,7 +55,7 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
               <Link key={article.id} href={`/article/${article.slug}`}>
                 <article className="search-article">
                   <div className="search-article-img">
-                    {article.image_url && <img src={article.image_url} alt={article.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                    {article.image_url && <ArticleImage src={article.image_url} alt={article.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                     <span style={{ color: 'var(--primary-color)', fontSize: '0.8rem', fontWeight: 'bold', textTransform: 'uppercase', marginBottom: '0.5rem' }}>{article.category_name}</span>

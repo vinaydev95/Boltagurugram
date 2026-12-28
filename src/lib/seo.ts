@@ -75,6 +75,18 @@ export function resolveArticleDescription(article: {
   return metaDesc || excerpt || `${title} - Bolta Gurugram`;
 }
 
+/** Normalize relative image paths into absolute HTTPS URLs for OpenGraph, schema, and RSS. */
+export function resolveAbsoluteAssetUrl(
+  assetUrl?: string | null,
+  fallbackPath: string = '/logo.png',
+  baseUrl: string = 'https://boltagurugram.com',
+): string {
+  const raw = (assetUrl || '').trim() || fallbackPath;
+  if (/^https?:\/\//i.test(raw)) return raw;
+  const normalizedPath = raw.startsWith('/') ? raw : `/${raw}`;
+  return `${baseUrl}${normalizedPath}`;
+}
+
 /** Evaluate AdSense / SEO readiness signals for CMS editors before publishing. */
 export function evaluateArticleQuality(input: {
   headline: string;

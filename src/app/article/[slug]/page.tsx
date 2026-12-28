@@ -16,10 +16,11 @@ import AdBanner from '@/components/AdBanner';
 import AdSenseScript from '@/components/AdSenseScript';
 import NewsletterBox from '@/components/NewsletterBox';
 import ArticleContentWithAd from '@/components/ArticleContentWithAd';
+import ArticleImage from '@/components/ArticleImage';
 import ArticleView from '@/components/ArticleView';
 import { ADSENSE_META_OTHER } from '@/lib/adsense';
 import { authorNameToSlug, buildAuthorProfile, normalizeAuthorDisplayName } from '@/lib/author';
-import { resolveArticleDescription, resolveSeoArticleTitle } from '@/lib/seo';
+import { resolveAbsoluteAssetUrl, resolveArticleDescription, resolveSeoArticleTitle } from '@/lib/seo';
 
 export const revalidate = 300;
 
@@ -50,7 +51,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   });
 
   // Resolve article image or fallback to brand logo
-  const shareImage = article?.image_url || 'https://boltagurugram.com/logo.png';
+  const shareImage = resolveAbsoluteAssetUrl(article?.image_url, '/logo.png');
 
   return {
     title: title,
@@ -137,7 +138,7 @@ export default async function ArticlePage({ params }: { params: { slug: string }
     headline: article.title,
     description: resolveArticleDescription(article),
     image: [
-      article.image_url || 'https://boltagurugram.com/logo.png',
+      resolveAbsoluteAssetUrl(article.image_url, '/logo.png'),
     ],
     datePublished: publishDate,
     dateModified: modifiedDate,
@@ -335,11 +336,7 @@ export default async function ArticlePage({ params }: { params: { slug: string }
 
             {/* Featured Image */}
             <div className="article-featured-img">
-              {article.image_url ? (
-                <img src={article.image_url} alt={article.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-              ) : (
-                'Featured Image (1200x630)'
-              )}
+              <ArticleImage src={article.image_url} alt={article.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             </div>
 
             {/* Meta Description in Bold */}
@@ -416,7 +413,7 @@ export default async function ArticlePage({ params }: { params: { slug: string }
                     <Link href={`/article/${item.slug}`}>
                       <div style={{ display: 'flex', gap: '0.75rem', borderBottom: idx !== arr.length - 1 ? '1px solid #f3f4f6' : 'none', paddingBottom: idx !== arr.length - 1 ? '1rem' : '0', cursor: 'pointer' }}>
                         <div style={{ width: '80px', height: '60px', backgroundColor: '#e5e7eb', borderRadius: '4px', flexShrink: 0, overflow: 'hidden' }}>
-                          {item.image_url && <img src={item.image_url} alt={item.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                          {item.image_url && <ArticleImage src={item.image_url} alt={item.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
                         </div>
                         <h4 style={{ fontSize: '0.9rem', fontWeight: 'bold', lineHeight: '1.3' }}>{item.title}</h4>
                       </div>
@@ -445,7 +442,7 @@ export default async function ArticlePage({ params }: { params: { slug: string }
               <Link key={item.id} href={`/article/${item.slug}`}>
                 <div style={{ cursor: 'pointer' }}>
                   <div style={{ height: '160px', backgroundColor: '#e5e7eb', borderRadius: '6px', marginBottom: '0.75rem', overflow: 'hidden' }}>
-                    {item.image_url && <img src={item.image_url} alt={item.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                    {item.image_url && <ArticleImage src={item.image_url} alt={item.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
                   </div>
                   <h4 style={{ fontSize: '1.1rem', fontWeight: 'bold', lineHeight: '1.3', marginBottom: '0.25rem' }}>{item.title}</h4>
                   <span style={{ fontSize: '0.8rem', color: 'var(--text-light)' }}>{item.date}</span>

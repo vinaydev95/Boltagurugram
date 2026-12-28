@@ -4,6 +4,7 @@ import Footer from '@/components/Footer';
 import Link from 'next/link';
 import AdBanner from '@/components/AdBanner';
 import AdSenseScript from '@/components/AdSenseScript';
+import ArticleImage from '@/components/ArticleImage';
 import { ADSENSE_META_OTHER } from '@/lib/adsense';
 import {
   getLatestArticlesDB,
@@ -68,7 +69,7 @@ export default async function Home() {
           {/* Main Hero Story */}
           <section>
             <Link href={`/article/${heroArticle.slug}`}>
-              <div className="hero-section" style={{ backgroundImage: heroArticle.image_url ? `url(${heroArticle.image_url})` : 'none' }}>
+              <div className="hero-section" style={{ backgroundImage: heroArticle.image_url ? `url(${heroArticle.image_url}), url(/images/news-fallback.png)` : 'url(/images/news-fallback.png)' }}>
                 <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '2rem', background: 'linear-gradient(transparent, rgba(0,0,0,0.9))', color: 'white' }}>
 
                   <h2 className="hero-title">{heroArticle.title}</h2>
@@ -84,7 +85,7 @@ export default async function Home() {
                 <Link key={article.id} href={`/article/${article.slug}`}>
                   <div style={{ backgroundColor: 'white', borderRadius: '8px', overflow: 'hidden', display: 'flex', gap: '1rem', padding: '1rem', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', cursor: 'pointer' }}>
                     <div style={{ width: '100px', height: '100px', backgroundColor: '#e5e7eb', borderRadius: '4px', flexShrink: 0, overflow: 'hidden' }}>
-                      {article.image_url && <img src={article.image_url} alt={article.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                      {article.image_url && <ArticleImage src={article.image_url} alt={article.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
                     </div>
                     <div>
                       <span style={{ color: 'var(--primary-color)', fontSize: '0.75rem', fontWeight: 'bold', textTransform: 'uppercase' }}>{article.category_name}</span>
@@ -129,7 +130,7 @@ export default async function Home() {
               <Link key={article.id} href={`/article/${article.slug}`}>
                 <div style={{ backgroundColor: 'white', borderRadius: '8px', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', cursor: 'pointer' }}>
                   <div style={{ height: '160px', backgroundColor: '#e5e7eb', overflow: 'hidden' }}>
-                    {article.image_url && <img src={article.image_url} alt={article.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                    {article.image_url && <ArticleImage src={article.image_url} alt={article.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
                   </div>
                   <div style={{ padding: '1rem' }}>
                     <span style={{ color: 'var(--primary-color)', fontSize: '0.7rem', fontWeight: 'bold', textTransform: 'uppercase' }}>{article.category_name}</span>
@@ -155,7 +156,7 @@ export default async function Home() {
                   <Link key={article.id} href={`/article/${article.slug}`}>
                     <div style={{ backgroundColor: 'white', borderRadius: '8px', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', cursor: 'pointer' }}>
                       <div style={{ height: '160px', backgroundColor: '#e5e7eb', overflow: 'hidden' }}>
-                        {article.image_url && <img src={article.image_url} alt={article.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                        {article.image_url && <ArticleImage src={article.image_url} alt={article.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
                       </div>
                       <div style={{ padding: '1rem' }}>
                         <h4 style={{ fontSize: '1.1rem', fontWeight: 'bold', lineHeight: '1.3', marginBottom: '0.5rem' }}>{article.title}</h4>

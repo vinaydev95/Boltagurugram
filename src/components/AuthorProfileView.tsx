@@ -5,6 +5,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import AdBanner from '@/components/AdBanner';
 import AdSenseScript from '@/components/AdSenseScript';
+import ArticleImage from '@/components/ArticleImage';
 import { ADSENSE_META_OTHER } from '@/lib/adsense';
 import {
   getArticlesByAuthorCountDB,
@@ -214,7 +215,7 @@ export default async function AuthorProfileView({
                   <Link key={article.id} href={`/article/${article.slug}`}>
                     <article className="category-article">
                       <div className="category-article-img">
-                        {article.image_url && <img src={article.image_url} alt={article.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                        {article.image_url && <ArticleImage src={article.image_url} alt={article.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                         {article.category_name && (
@@ -293,7 +294,7 @@ export default async function AuthorProfileView({
                     <Link href={`/article/${item.slug}`}>
                       <div style={{ display: 'flex', gap: '0.75rem', borderBottom: idx !== trending.length - 1 ? '1px solid #f3f4f6' : 'none', paddingBottom: idx !== trending.length - 1 ? '1rem' : '0', cursor: 'pointer' }}>
                         <div style={{ width: '60px', height: '60px', backgroundColor: '#e5e7eb', borderRadius: '4px', flexShrink: 0, overflow: 'hidden' }}>
-                          {item.image_url && <img src={item.image_url} alt={item.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                          {item.image_url && <ArticleImage src={item.image_url} alt={item.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
                         </div>
                         <h4 style={{ fontSize: '0.9rem', fontWeight: 'bold', lineHeight: '1.3' }}>{item.title}</h4>
                       </div>

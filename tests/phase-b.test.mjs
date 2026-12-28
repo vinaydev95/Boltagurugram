@@ -106,3 +106,15 @@ test('resolveArticleSlugRedirectPath ignores unmapped or non-article paths safel
   assert.equal(redirectsMod.resolveArticleSlugRedirectPath('/article/some-article/extra'), null);
   assert.equal(redirectsMod.resolveArticleSlugRedirectPath('/article/valid-slug'), null);
 });
+
+test('resolveAbsoluteAssetUrl normalizes relative paths cleanly', () => {
+  assert.equal(
+    seoMod.resolveAbsoluteAssetUrl('/images/news-fallback.png'),
+    'https://boltagurugram.com/images/news-fallback.png'
+  );
+  assert.equal(
+    seoMod.resolveAbsoluteAssetUrl('https://rishteyncr.s3.eu-north-1.amazonaws.com/test.jpg'),
+    'https://rishteyncr.s3.eu-north-1.amazonaws.com/test.jpg'
+  );
+  assert.equal(seoMod.resolveAbsoluteAssetUrl(null), 'https://boltagurugram.com/logo.png');
+});
