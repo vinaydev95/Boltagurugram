@@ -138,3 +138,47 @@ export function evaluateArticleQuality(input: {
     warnings,
   };
 }
+
+/** Derive a distinct excerpt from article copy when editors leave Excerpt blank or duplicate the headline. */
+export function resolveFallbackExcerpt(
+  input: {
+    excerpt?: string | null;
+    metaDesc?: string | null;
+    content?: string | null;
+    headline?: string | null;
+  },
+  maxLength: number = 180,
+): string {
+  const headline = (input.headline || '').trim();
+  const explicit = (input.excerpt || '').trim();
+  if (explicit && explicit !== headline) {
+    return explicit;
+  }
+
+  const metaDesc = (input.metaDesc || '').trim();
+  if (metaDesc && metaDesc !== headline && (!hasDevanagari(headline) || hasDevanagari(metaDesc))) {
+    return metaDesc.length <= maxLength ? metaDesc : `${metaDesc.slice(0, maxLength - 1).trimEnd()}…`;
+  }
+
+  const plainBody = stripHtmlToText(input.content)
+    .replace(/^gurugram\s*[-–—:]\s*/i, '')
+    .trim();
+
+  if (plainBody) {
+    const firstSentenceMatch = plainBody.match(/^(.{40,}?[।.!?])\s*/);
+    if (firstSentenceMatch && firstSentenceMatch[1].length <= maxLength && firstSentenceMatch[1] !== headline) {
+      return firstSentenceMatch[1];
+    }
+    if (plainBody.length <= maxLength && plainBody !== headline) {
+      return plainBody;
+    }
+    const sliced = plainBody.slice(0, maxLength);
+    const lastSpace = sliced.lastIndexOf(' ');
+    const clipped = (lastSpace > 40 ? sliced.slice(0, lastSpace) : sliced).trim();
+    if (clipped && clipped !== headline) {
+      return `${clipped}…`;
+    }
+  }
+
+  return explicit || metaDesc || headline.slice(0, maxLength);
+}

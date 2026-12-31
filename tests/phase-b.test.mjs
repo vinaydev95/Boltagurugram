@@ -118,3 +118,52 @@ test('resolveAbsoluteAssetUrl normalizes relative paths cleanly', () => {
   );
   assert.equal(seoMod.resolveAbsoluteAssetUrl(null), 'https://boltagurugram.com/logo.png');
 });
+
+test('resolveFallbackExcerpt avoids cloning headline when excerpt is blank or identical', () => {
+  const headline = 'गुरुग्राम में 100 नई इलेक्ट्रिक बसें शुरू';
+  const body = '<p>Gurugram- जीएमसीबीएल ने शहर के 20 रूटों पर सुबह 5:40 बजे से नई एसी इलेक्ट्रिक बसों का संचालन शुरू कर दिया है। यात्रियों को यूपीआई भुगतान की सुविधा भी मिलेगी।</p>';
+
+  // Explicit distinct excerpt stays unchanged
+  assert.equal(
+    seoMod.resolveFallbackExcerpt({
+      excerpt: 'शहर के 20 रूटों पर नई बस सेवा शुरू।',
+      metaDesc: 'मेटा विवरण',
+      content: body,
+      headline,
+    }),
+    'शहर के 20 रूटों पर नई बस सेवा शुरू।'
+  );
+
+  // Blank excerpt falls back to distinct Hindi metaDesc before body lead
+  assert.equal(
+    seoMod.resolveFallbackExcerpt({
+      excerpt: '',
+      metaDesc: 'जीएमसीबीएल ने 20 रूटों पर नई एसी इलेक्ट्रिक बस सेवा शुरू की।',
+      content: body,
+      headline,
+    }),
+    'जीएमसीबीएल ने 20 रूटों पर नई एसी इलेक्ट्रिक बस सेवा शुरू की।'
+  );
+
+  // Duplicate excerpt + blank metaDesc derives first clean sentence from body without "Gurugram-" prefix
+  assert.equal(
+    seoMod.resolveFallbackExcerpt({
+      excerpt: headline,
+      metaDesc: '',
+      content: body,
+      headline,
+    }),
+    'जीएमसीबीएल ने शहर के 20 रूटों पर सुबह 5:40 बजे से नई एसी इलेक्ट्रिक बसों का संचालन शुरू कर दिया है।'
+  );
+
+  // English metaDesc on Hindi headline is skipped in favor of Hindi body text
+  assert.equal(
+    seoMod.resolveFallbackExcerpt({
+      excerpt: '',
+      metaDesc: 'New electric buses started in Gurugram',
+      content: body,
+      headline,
+    }),
+    'जीएमसीबीएल ने शहर के 20 रूटों पर सुबह 5:40 बजे से नई एसी इलेक्ट्रिक बसों का संचालन शुरू कर दिया है।'
+  );
+});

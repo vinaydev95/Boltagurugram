@@ -6,7 +6,7 @@ import MediaPicker from '@/components/MediaPicker';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/AuthContext';
 import { normalizeAuthorDisplayName } from '@/lib/author';
-import { evaluateArticleQuality } from '@/lib/seo';
+import { evaluateArticleQuality, resolveFallbackExcerpt } from '@/lib/seo';
 import { createArticleSlug } from '@/lib/slug';
 
 function decodeSlugSafe(raw?: string): string {
@@ -257,7 +257,7 @@ export default function ArticleEditorForm({ mode, slug }: ArticleEditorFormProps
       const method = isEdit ? 'PUT' : 'POST';
       const payload: Record<string, any> = {
         title: headline,
-        excerpt: excerpt || headline.substring(0, 150),
+        excerpt: resolveFallbackExcerpt({ excerpt, metaDesc, content, headline }),
         content,
         category_ids: categoryIds,
         image_url: imageUrl || null,
