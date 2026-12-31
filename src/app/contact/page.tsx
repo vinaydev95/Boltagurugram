@@ -82,6 +82,17 @@ export default function ContactPage() {
                 </div>
               </div>
 
+              {/* Phone */}
+              <div style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
+                <span style={{ fontSize: '1.5rem', backgroundColor: '#fef2f2', padding: '0.5rem', borderRadius: '8px', lineHeight: '1' }}>📞</span>
+                <div>
+                  <h4 style={{ fontWeight: 'bold', margin: '0 0 0.25rem 0', color: 'var(--text-dark)' }}>Call Us</h4>
+                  <a href="tel:+919717695232" style={{ color: 'var(--primary-color)', textDecoration: 'none', fontWeight: '500' }}>
+                    +91 9717695232
+                  </a>
+                </div>
+              </div>
+
               {/* Location */}
               <div style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
                 <span style={{ fontSize: '1.5rem', backgroundColor: '#fef2f2', padding: '0.5rem', borderRadius: '8px', lineHeight: '1' }}>📍</span>
@@ -111,7 +122,7 @@ export default function ContactPage() {
                     Share hot news, photos, or video updates directly with our editorial room:
                   </p>
                   <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-                    <a href="https://wa.me/919717695232" target="_blank" rel="noopener noreferrer" style={{ backgroundColor: '#25D366', color: 'white', padding: '0.4rem 0.8rem', borderRadius: '4px', textDecoration: 'none', fontWeight: 'bold', fontSize: '0.85rem' }}>Send News Tip (+91 9717695232)</a>
+                    <a href="https://wa.me/919717695232" target="_blank" rel="noopener noreferrer" style={{ backgroundColor: '#25D366', color: 'white', padding: '0.45rem 0.9rem', borderRadius: '4px', textDecoration: 'none', fontWeight: 'bold', fontSize: '0.85rem' }}>WhatsApp (+91 9717695232)</a>
                   </div>
                 </div>
               </div>
@@ -135,9 +146,15 @@ export default function ContactPage() {
 
           {/* Column 2: Contact Form */}
           <div style={{ backgroundColor: 'white', padding: '2.5rem', borderRadius: '12px', boxShadow: '0 4px 20px rgba(0,0,0,0.05)' }}>
-            <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-dark)', marginBottom: '1.5rem', borderBottom: '2px solid var(--primary-color)', paddingBottom: '0.5rem', display: 'inline-block' }}>
+            <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-dark)', marginBottom: '0.75rem', borderBottom: '2px solid var(--primary-color)', paddingBottom: '0.5rem', display: 'inline-block' }}>
               Send Us a Message
             </h2>
+            <p style={{ margin: '0 0 1rem 0', fontSize: '0.9rem', color: '#4b5563' }}>
+              Direct Phone / WhatsApp:{' '}
+              <a href="tel:+919717695232" style={{ color: 'var(--primary-color)', fontWeight: '600', textDecoration: 'none' }}>
+                +91 9717695232
+              </a>
+            </p>
             
             {success ? (
               <div style={{ backgroundColor: '#ecfdf5', border: '1px solid #a7f3d0', color: '#065f46', padding: '1.5rem', borderRadius: '8px', textAlign: 'center', marginTop: '1rem' }}>
