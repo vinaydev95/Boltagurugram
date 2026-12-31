@@ -5,6 +5,9 @@ import { WHATSAPP_CHANNEL_URL } from '@/lib/social-links'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://boltagurugram.com'),
+  verification: {
+    google: '0ZRV66G5kREMsS3flMRQPwK47jZ2kVEg6XXMiPhKp9M',
+  },
   robots: {
     index: true,
     follow: true,
