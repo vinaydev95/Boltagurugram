@@ -122,7 +122,7 @@ export default function ContactPage() {
                     Share hot news, photos, or video updates directly with our editorial room:
                   </p>
                   <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-                    <a href="https://wa.me/919717695232" target="_blank" rel="noopener noreferrer" style={{ backgroundColor: '#25D366', color: 'white', padding: '0.45rem 0.9rem', borderRadius: '4px', textDecoration: 'none', fontWeight: 'bold', fontSize: '0.85rem' }}>WhatsApp (+91 9717695232)</a>
+                    <a href="https://wa.me/919717695232" target="_blank" rel="noopener noreferrer" style={{ backgroundColor: '#25D366', color: 'white', padding: '0.45rem 0.9rem', borderRadius: '4px', textDecoration: 'none', fontWeight: 'bold', fontSize: '0.85rem' }}>Send News Tip</a>
                   </div>
                 </div>
               </div>
@@ -150,7 +150,7 @@ export default function ContactPage() {
               Send Us a Message
             </h2>
             <p style={{ margin: '0 0 1rem 0', fontSize: '0.9rem', color: '#4b5563' }}>
-              Direct Phone / WhatsApp:{' '}
+              Direct Phone:{' '}
               <a href="tel:+919717695232" style={{ color: 'var(--primary-color)', fontWeight: '600', textDecoration: 'none' }}>
                 +91 9717695232
               </a>
