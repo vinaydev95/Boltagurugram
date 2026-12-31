@@ -6,7 +6,7 @@ import Link from 'next/link';
 export const metadata: Metadata = {
   alternates: { canonical: '/terms' },
   title: 'Terms and Conditions (नियम और शर्तें) | Bolta Gurugram',
-  description: 'Terms and Conditions for Bolta Gurugram website and mobile services.',
+  description: 'Terms and Conditions for Bolta Gurugram website and digital news services.',
 };
 
 export default function TermsPage() {

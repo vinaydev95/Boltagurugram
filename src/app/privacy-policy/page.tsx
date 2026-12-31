@@ -6,7 +6,7 @@ import { WHATSAPP_CHANNEL_URL } from '@/lib/social-links';
 export const metadata: Metadata = {
   alternates: { canonical: '/privacy-policy' },
   title: 'Privacy Policy | Bolta Gurugram',
-  description: 'Privacy Policy for Bolta Gurugram website and Android application.',
+  description: 'Privacy Policy for Bolta Gurugram news portal and digital services.',
 };
 
 export default function PrivacyPolicyPage() {
@@ -23,17 +23,17 @@ export default function PrivacyPolicyPage() {
               Privacy Policy
             </h1>
             <p style={{ color: 'var(--text-light)', fontSize: '0.95rem', margin: 0 }}>
-              Last Updated: July 2026
+              Last Updated: December 2026
             </p>
           </div>
 
           {/* Intro */}
           <p style={{ fontSize: '1.05rem' }}>
-            <strong>Bolta Gurugram</strong>, accessible from <a href="https://www.boltagurugram.com/" style={{ color: 'var(--primary-color)', fontWeight: 'bold' }}>https://www.boltagurugram.com/</a>, and our official Android application (Bolta Gurugram App) respect your privacy and are committed to protecting any personal data shared with us.
+            <strong>Bolta Gurugram</strong>, accessible from <a href="https://boltagurugram.com/" style={{ color: 'var(--primary-color)', fontWeight: 'bold' }}>https://boltagurugram.com/</a>, respects your privacy and is committed to protecting any personal information shared with us.
           </p>
 
           <p style={{ fontSize: '1.05rem', backgroundColor: '#f9fafb', padding: '1.25rem', borderRadius: '8px', borderLeft: '4px solid var(--primary-color)', margin: '1.5rem 0' }}>
-            यह Privacy Policy उन सभी उपयोगकर्ताओं पर लागू होती है जो हमारी वेबसाइट, ऐप, सोशल मीडिया चैनलों, या किसी भी अन्य डिजिटल प्लेटफ़ॉर्म पर विज़िट करते हैं।
+            यह Privacy Policy उन सभी पाठकों और उपयोगकर्ताओं पर लागू होती है जो हमारी वेबसाइट, न्यूज़लेटर, या हमारे आधिकारिक सोशल मीडिया चैनलों पर विज़िट करते हैं।
           </p>
 
           <p>
@@ -50,7 +50,7 @@ export default function PrivacyPolicyPage() {
                 🔹 1. आपकी सहमति (Your Consent)
               </h3>
               <p style={{ margin: 0 }}>
-                हमारी वेबसाइट/ऐप का उपयोग करके, आप हमारी Privacy Policy और उसकी शर्तों से सहमत होते हैं।
+                हमारी वेबसाइट का उपयोग करके, आप इस Privacy Policy और इसकी शर्तों से सहमत होते हैं।
               </p>
             </div>
 
@@ -65,30 +65,26 @@ export default function PrivacyPolicyPage() {
                 <div>
                   <h4 style={{ fontWeight: 'bold', margin: '0 0 0.5rem 0', color: 'var(--text-dark)' }}>A) जानकारी जो आप स्वयं प्रदान करते हैं (Information You Provide Directly):</h4>
                   <ul style={{ margin: 0, paddingLeft: '1.5rem' }}>
-                    <li>नाम (Name)</li>
-                    <li>ईमेल पता (Email address)</li>
-                    <li>फ़ोन नंबर (Phone number - यदि प्रदान किया गया हो)</li>
-                    <li>संदेश की सामग्री (Contact form, Email आदि के माध्यम से)</li>
-                    <li>खाते की जानकारी (यदि आप ऐप/वेबसाइट पर अकाउंट बनाते हैं)</li>
+                    <li>नाम (Name — यदि Contact Form में दिया गया हो)</li>
+                    <li>ईमेल पता (Email address — Contact Form या Newsletter सदस्यता के लिए)</li>
+                    <li>फ़ोन नंबर (Phone number — यदि Contact Form में स्वेच्छा से दिया गया हो)</li>
+                    <li>संदेश की सामग्री (Contact form या ईमेल के माध्यम से भेजे गए सुझाव/शिकायतें)</li>
                   </ul>
                 </div>
 
                 <div>
-                  <h4 style={{ fontWeight: 'bold', margin: '0 0 0.5rem 0', color: 'var(--text-dark)' }}>B) स्वतः संग्रहित जानकारी (Information Collected Automatically):</h4>
-                  <p style={{ margin: '0 0 0.5rem 0' }}>हमारी वेबसाइट मानक लॉग फ़ाइलों और एनालिटिक्स टूल्स का उपयोग करती है। इनमें शामिल हैं:</p>
+                  <h4 style={{ fontWeight: 'bold', margin: '0 0 0.5rem 0', color: 'var(--text-dark)' }}>B) स्वतः संग्रहित तकनीकी जानकारी (Technical &amp; Server Log Data):</h4>
+                  <p style={{ margin: '0 0 0.5rem 0' }}>सुरक्षा, ट्रैफ़िक संतुलन और साइट के सुचारु संचालन के लिए हमारे सर्वर मानक HTTP लॉग फ़ाइलें सहेजते हैं। इनमें शामिल हो सकते हैं:</p>
                   <ul style={{ margin: 0, paddingLeft: '1.5rem' }}>
                     <li>IP address</li>
-                    <li>Browser type</li>
+                    <li>Browser type (User-Agent)</li>
                     <li>Device type</li>
-                    <li>ISP</li>
-                    <li>Date & time stamp</li>
-                    <li>Referring/exit pages</li>
-                    <li>क्लिक और यूज़र इंटरैक्शन (Clicks and user interaction)</li>
-                    <li>Cookies & Web Beacons</li>
-                    <li>Approximate location (App & Analytics के माध्यम से)</li>
+                    <li>Date &amp; time stamp</li>
+                    <li>Referring/exit pages और अनुरोधित URL</li>
+                    <li>आवश्यक Cookies (सत्र व सुरक्षा के लिए)</li>
                   </ul>
                   <p style={{ margin: '0.5rem 0 0 0', fontSize: '0.9rem', color: 'var(--text-light)', fontStyle: 'italic' }}>
-                    यह जानकारी व्यक्तिगत पहचान से जुड़ी नहीं होती।
+                    यह तकनीकी लॉग डेटा किसी व्यक्तिगत प्रोफ़ाइल से जोड़कर नहीं रखा जाता।
                   </p>
                 </div>
               </div>
@@ -97,61 +93,51 @@ export default function PrivacyPolicyPage() {
             {/* Section 3 */}
             <div>
               <h3 style={{ fontSize: '1.25rem', fontWeight: 'bold', color: 'var(--text-dark)', marginBottom: '0.75rem' }}>
-                🔹 3. मोबाइल ऐप द्वारा एकत्रित डेटा (App-Specific Data Collection)
+                🔹 3. वेबसाइट फ़ॉर्म व डेटा सुरक्षा सीमाएँ (Forms &amp; Data Minimization)
               </h3>
-              <p style={{ marginBottom: '1rem' }}>हमारे Play Store App में कुछ डेटा स्वतः एकत्र किया जा सकता है:</p>
+              <p style={{ marginBottom: '1rem' }}>हमारी न्यूज़ वेबसाइट केवल आवश्यक संपर्क व न्यूज़लेटर विवरण ही स्वीकार करती है:</p>
               
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', paddingLeft: '1rem' }}>
                 <div>
-                  <h4 style={{ fontWeight: 'bold', margin: '0 0 0.25rem 0', color: 'var(--text-dark)' }}>A) Device Information</h4>
-                  <p style={{ margin: 0 }}>Device ID (anonymized), Operating system, Crash logs (Firebase Crashlytics)</p>
+                  <h4 style={{ fontWeight: 'bold', margin: '0 0 0.25rem 0', color: 'var(--text-dark)' }}>A) Contact Form &amp; Newsletter</h4>
+                  <p style={{ margin: 0 }}>Contact पेज या फ़ुटर न्यूज़लेटर पर दी गई जानकारी केवल आपके प्रश्न का उत्तर देने या अपडेट भेजने के लिए उपयोग की जाती है।</p>
                 </div>
                 <div>
-                  <h4 style={{ fontWeight: 'bold', margin: '0 0 0.25rem 0', color: 'var(--text-dark)' }}>B) Advertising & Analytics Data</h4>
-                  <p style={{ margin: 0 }}>Google AdMob (Ads personalization), Firebase Analytics (App usage insights)</p>
-                </div>
-                <div>
-                  <h4 style={{ fontWeight: 'bold', margin: '0 0 0.25rem 0', color: 'var(--text-dark)' }}>C) Notifications</h4>
-                  <p style={{ margin: 0 }}>यदि आप अनुमति देते हैं, तो ऐप Push Notifications भेज सकता है (Breaking News, Alerts आदि).</p>
+                  <h4 style={{ fontWeight: 'bold', margin: '0 0 0.25rem 0', color: 'var(--text-dark)' }}>B) Editorial Staff Accounts</h4>
+                  <p style={{ margin: 0 }}>प्रमाणीकरण कुकीज़ केवल अधिकृत संपादकीय टीम के डैशबोर्ड लॉगिन के लिए उपयोग होती हैं; सामान्य पाठकों के लिए कोई सार्वजनिक खाता पंजीकरण आवश्यक नहीं है।</p>
                 </div>
               </div>
               <p style={{ marginTop: '1rem', fontSize: '0.95rem', fontWeight: 'bold', color: 'var(--primary-color)' }}>
-                हम कोई भी संवेदनशील डेटा (जैसे contact list, photos, SMS, biometric, exact location) एकत्र नहीं करते।
+                हम पाठकों से कोई भी संवेदनशील डेटा (जैसे contact list, photos, SMS, biometric, या सटीक GPS लोकेशन) एकत्र नहीं करते।
               </p>
             </div>
 
             {/* Section 4 */}
             <div>
               <h3 style={{ fontSize: '1.25rem', fontWeight: 'bold', color: 'var(--text-dark)', marginBottom: '0.75rem' }}>
-                🔹 4. हम आपकी जानकारी का कैसे उपयोग करते हैं (How We Use Your Information)
+                🔹 4. हम आपकी जानकारी का कैसे उपयोग करते हैं (How We Use Information)
               </h3>
-              <p style={{ margin: '0 0 0.5rem 0' }}>हम आपकी जानकारी का उपयोग इन उद्देश्यों के लिए करते हैं:</p>
+              <p style={{ margin: '0 0 0.5rem 0' }}>हम प्राप्त जानकारी का उपयोग केवल इन उद्देश्यों के लिए करते हैं:</p>
               <ul style={{ margin: 0, paddingLeft: '1.5rem' }}>
-                <li>हमारी वेबसाइट/ऐप को चलाने और सुधारने के लिए</li>
-                <li>यूज़र अनुभव को पर्सनलाइज़ करने के लिए</li>
-                <li>सामग्री में सुधार करने के लिए</li>
-                <li>Customer support और feedback के लिए</li>
-                <li>News updates, notifications और alerts भेजने के लिए</li>
-                <li>Fraud / security issues को रोकने के लिए</li>
-                <li>AdSense और AdMob विज्ञापनों को बेहतर बनाने के लिए</li>
-                <li>Google Analytics/Firebase के माध्यम से ऐप/वेबसाइट performance समझने के लिए</li>
+                <li>हमारी न्यूज़ वेबसाइट को सुरक्षित रूप से चलाने और सुधारने के लिए</li>
+                <li>पाठकों के सवालों, सुझावों, सुधार अनुरोधों और फ़ीडबैक का उत्तर देने के लिए</li>
+                <li>सदस्यता लेने पर न्यूज़ अपडेट या न्यूज़लेटर भेजने के लिए</li>
+                <li>वेबसाइट की सुरक्षा, स्पैम रोकथाम और सर्वर स्थिरता बनाए रखने के लिए</li>
+                <li>आधिकारिक स्पॉन्सर प्लेसमेंट और (सक्रिय होने पर) Google AdSense विज्ञापन दिखाने के लिए</li>
               </ul>
             </div>
 
             {/* Section 5 */}
             <div>
               <h3 style={{ fontSize: '1.25rem', fontWeight: 'bold', color: 'var(--text-dark)', marginBottom: '0.75rem' }}>
-                🔹 5. Cookies & Tracking Technologies
+                🔹 5. Cookies &amp; Advertising Technologies
               </h3>
-              <p style={{ margin: '0 0 0.5rem 0' }}>हमारी वेबसाइट निम्न Cookies का उपयोग करती है:</p>
+              <p style={{ margin: '0 0 0.5rem 0' }}>हमारी वेबसाइट पर निम्न प्रकार की कुकीज़ उपयोग हो सकती हैं:</p>
               <ul style={{ margin: '0 0 1rem 0', paddingLeft: '1.5rem' }}>
-                <li>Google Analytics Cookies</li>
-                <li>Google AdSense (DART Cookies)</li>
-                <li>AdMob App Cookies</li>
-                <li>Functional Cookies</li>
-                <li>Performance Cookies</li>
+                <li>Essential &amp; Functional Cookies (पेज लोडिंग व संपादकीय लॉगिन सुरक्षा के लिए)</li>
+                <li>Google AdSense व अधिकृत Third-Party विज्ञापन कुकीज़ (जैसे DoubleClick / DART Cookie — विज्ञापन प्रदर्शन और रुचि-आधारित या गैर-वैयक्तिकृत विज्ञापन विकल्पों के लिए)</li>
               </ul>
-              <p style={{ margin: '0 0 1rem 0' }}>आप ब्राउज़र/डिवाइस सेटिंग्स से Cookies को disable कर सकते हैं।</p>
+              <p style={{ margin: '0 0 1rem 0' }}>आप अपने ब्राउज़र की सेटिंग्स से किसी भी समय Cookies को नियंत्रित या disable कर सकते हैं।</p>
               <p style={{ margin: 0 }}>
                 Google Ads privacy policy: <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary-color)' }}>https://policies.google.com/technologies/ads</a>
               </p>
@@ -160,13 +146,12 @@ export default function PrivacyPolicyPage() {
             {/* Section 6 */}
             <div>
               <h3 style={{ fontSize: '1.25rem', fontWeight: 'bold', color: 'var(--text-dark)', marginBottom: '0.75rem' }}>
-                🔹 6. Google AdSense, AdMob & Third-Party Advertisers
+                🔹 6. Google AdSense &amp; Third-Party Advertisers
               </h3>
-              <p style={{ marginBottom: '0.5rem' }}>हमारी वेबसाइट और ऐप निम्न third-party technologies उपयोग कर सकते हैं:</p>
-              <p style={{ fontStyle: 'italic', margin: '0 0 0.5rem 0' }}>Google AdSense, Google AdMob, Google DoubleClick, Google Marketing Platform</p>
-              <p style={{ margin: '0 0 0.5rem 0' }}>Google third-party vendor के रूप में हमारी साइट पर विज्ञापन दिखाने के लिए cookies (जैसे DART cookie) का उपयोग करता है।</p>
-              <p style={{ margin: '0 0 0.5rem 0' }}>उपयोगकर्ता Google के विज्ञापन और सामग्री नेटवर्क गोपनीयता नीति पर जाकर DART cookie के उपयोग से बाहर निकल (opt-out) सकते हैं: <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary-color)' }}>https://adssettings.google.com</a> या <a href="https://www.aboutads.info" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary-color)' }}>www.aboutads.info</a>।</p>
-              <p style={{ fontWeight: 'bold', margin: 0 }}>हमारे पास third-party cookies पर कोई नियंत्रण नहीं है।</p>
+              <p style={{ marginBottom: '0.5rem' }}>हमारी वेबसाइट पर विज्ञापन सेवाएँ देने के लिए Google AdSense तथा अधिकृत थर्ड-पार्टी विज्ञापन नेटवर्क कार्य कर सकते हैं।</p>
+              <p style={{ margin: '0 0 0.5rem 0' }}>Google, एक थर्ड-पार्टी विक्रेता के रूप में, हमारी वेबसाइट व अन्य साइटों पर आपकी पिछली विज़िट के आधार पर प्रासंगिक विज्ञापन दिखाने के लिए cookies (जैसे DART cookie) का उपयोग कर सकता है।</p>
+              <p style={{ margin: '0 0 0.5rem 0' }}>उपयोगकर्ता Google Ad Settings पर जाकर वैयक्तिकृत विज्ञापनों से बाहर निकल (opt-out) सकते हैं: <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary-color)' }}>https://adssettings.google.com</a> या <a href="https://www.aboutads.info" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary-color)' }}>www.aboutads.info</a>।</p>
+              <p style={{ fontWeight: 'bold', margin: 0 }}>तीसरे पक्ष के विज्ञापनदाताओं की कुकीज़ पर हमारा सीधा नियंत्रण नहीं होता।</p>
             </div>
 
             {/* Section 7 */}
@@ -175,7 +160,7 @@ export default function PrivacyPolicyPage() {
                 🔹 7. External Links Disclaimer
               </h3>
               <p style={{ margin: 0 }}>
-                हमारी वेबसाइट में बाहरी साइट्स के लिंक होते हैं (YouTube, WhatsApp, Facebook, Play Store आदि)। इन साइटों की सुरक्षा, कंटेंट या डेटा collection policies पर हमारा कोई नियंत्रण नहीं है।
+                हमारी वेबसाइट में बाहरी साइट्स के लिंक हो सकते हैं (जैसे YouTube, WhatsApp, Facebook, X या आधिकारिक सरकारी पोर्टल)। इन बाहरी साइटों की सुरक्षा, सामग्री या गोपनीयता नीतियों पर हमारा कोई नियंत्रण नहीं है।
               </p>
             </div>
 
@@ -185,7 +170,7 @@ export default function PrivacyPolicyPage() {
                 🔹 8. Data Retention (डेटा कितने समय तक रखा जाता है)
               </h3>
               <p style={{ margin: 0 }}>
-                हम डेटा केवल उतने समय तक रखते हैं जितना कि कानूनी आवश्यकता, ग्राहक सहायता, वेबसाइट/ऐप सुधार और विश्लेषणात्मक उद्देश्यों के लिए आवश्यक हो।
+                हम संपर्क फ़ॉर्म या न्यूज़लेटर से जुड़ा डेटा केवल उतने समय तक रखते हैं जितना कि कानूनी आवश्यकता, पाठक सहायता और संपादकीय संचालन के लिए आवश्यक हो।
               </p>
             </div>
 
@@ -195,7 +180,7 @@ export default function PrivacyPolicyPage() {
                 🔹 9. Data Security (डेटा सुरक्षा)
               </h3>
               <p style={{ margin: 0 }}>
-                हम HTTPS encryption, Firewall & Malware protection, Access-control systems और App-level data encryption (Firebase standards) जैसी सुरक्षा अपनाते हैं। हालांकि कोई भी तरीका 100% सुरक्षित नहीं है, पर हम सर्वोत्तम प्रयास करते हैं।
+                हम HTTPS (TLS) encryption, सर्वर फ़ायरवॉल और सुरक्षित एक्सेस-कंट्रोल जैसे मानक उपाय अपनाते हैं। हालांकि इंटरनेट पर कोई भी प्रणाली 100% अभेद्य नहीं होती, हम उपयोगकर्ता डेटा की सुरक्षा के लिए निरंतर सतर्क रहते हैं।
               </p>
             </div>
 
@@ -253,7 +238,7 @@ export default function PrivacyPolicyPage() {
               
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', fontSize: '1rem' }}>
                 <div>📧 <strong>Email:</strong> <a href="mailto:boltagurugram@gmail.com" style={{ color: 'var(--primary-color)' }}>boltagurugram@gmail.com</a></div>
-                <div>📞 <strong>Phone:</strong> +919717695232</div>
+                <div>📞 <strong>Phone:</strong> <a href="tel:+919717695232" style={{ color: 'var(--primary-color)' }}>+91 9717695232</a></div>
                 <div>📍 <strong>Address:</strong> Model Town, Gurugram, Haryana 122001, India</div>
                 <div>💬 <strong>WhatsApp Channel:</strong> <a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary-color)' }}>Channel Link</a></div>
                 <div>▶️ <strong>YouTube:</strong> <a href="https://youtube.com/@boltagurugram?si=3svBMOKcdBsMfoeT" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary-color)' }}>YouTube Link</a></div>

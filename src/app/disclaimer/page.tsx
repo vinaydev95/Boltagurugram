@@ -23,7 +23,7 @@ export default function DisclaimerPage() {
               Disclaimer (अस्वीकरण)
             </h1>
             <p style={{ color: 'var(--text-light)', fontSize: '0.95rem', margin: 0 }}>
-              Last Updated: November 2026
+              Last Updated: December 2026
             </p>
           </div>
 
@@ -50,10 +50,10 @@ export default function DisclaimerPage() {
             {/* Section 2 */}
             <div>
               <h3 style={{ fontSize: '1.25rem', fontWeight: 'bold', color: 'var(--text-dark)', marginBottom: '0.75rem' }}>
-                2. Fair Use Disclaimer (भारतीय कॉपीराइट कानून के तहत उचित उपयोग)
+                2. Original Content, Source Attribution &amp; Media Rights (मौलिक सामग्री एवं कॉपीराइट नीति)
               </h3>
               <p style={{ margin: 0 }}>
-                This website may contain copyrighted material the use of which has not always been specifically authorized by the copyright owner. Such material is made available in accordance with <strong>Section 52 of the Indian Copyright Act, 1957</strong> (Fair Dealing for the purpose of reporting current events, review, criticism, or education). Full credit and attribution are given to respective sources.
+                Articles, ground reports, and original visuals published on Bolta Gurugram are created by our editorial desk and contributors, or compiled from verified official government notifications, municipal bulletins, and authorized press releases with clear source attribution. Photographs and graphics on the portal are either original captures, official press handouts, or licensed media, and we do not republish copyrighted third-party articles. All intellectual property rights are respected in accordance with the Indian Copyright Act, 1957.
               </p>
             </div>
 
@@ -73,7 +73,7 @@ export default function DisclaimerPage() {
                 4. External Links and Advertisements (विज्ञापन एवं बाहरी लिंक)
               </h3>
               <p style={{ margin: 0 }}>
-                Bolta Gurugram displays advertisements through Google AdSense and third-party advertising networks. We do not manufacture, sell, guarantee, or endorse any products or services advertised on our portal. Users are advised to exercise their own discretion and due diligence before making purchasing decisions based on third-party ads or clicking outbound links.
+                Bolta Gurugram may display direct local sponsorships as well as advertisements served through Google AdSense and authorized advertising partners. We do not manufacture, sell, guarantee, or endorse any products or services advertised on our portal. Users are advised to exercise their own discretion and due diligence before making purchasing decisions based on third-party ads or clicking outbound links.
               </p>
             </div>
 
