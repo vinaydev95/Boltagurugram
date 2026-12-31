@@ -1,7 +1,8 @@
 import { MetadataRoute } from 'next';
 import { getAllArticleSlugsForSitemapDB, getAuthorsDB, getCategoriesDB } from '@/lib/db-queries';
 
-export const revalidate = 3600;
+export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://boltagurugram.com';

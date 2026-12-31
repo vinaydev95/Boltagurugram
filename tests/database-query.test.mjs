@@ -50,3 +50,25 @@ test('late pool acquisitions are returned after the requesting page times out', 
   await Promise.resolve();
   assert.equal(releases, 1);
 });
+
+test('transient ER_CON_COUNT_ERROR retries briefly before failing', async () => {
+  let attempts = 0;
+  let releases = 0;
+  const pool = {
+    getConnection: async () => {
+      attempts += 1;
+      if (attempts === 1) {
+        throw Object.assign(new Error('Too many connections'), { code: 'ER_CON_COUNT_ERROR', errno: 1040 });
+      }
+      return {
+        query: async () => [[{ ok: 1 }], []],
+        release() { releases += 1; },
+        destroy() {},
+      };
+    },
+  };
+  const rows = await queryDatabase(pool, 'SELECT 1', [], { acquireMs: 1000 });
+  assert.deepEqual(rows, [{ ok: 1 }]);
+  assert.equal(attempts, 2);
+  assert.equal(releases, 1);
+});

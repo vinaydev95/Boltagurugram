@@ -5,28 +5,48 @@ interface QueryDeadlines {
   executeMs?: number;
 }
 
+function isTooManyConnectionsError(error: unknown): boolean {
+  const err = error as { code?: string; errno?: number } | null;
+  return Boolean(err && (err.code === 'ER_CON_COUNT_ERROR' || err.errno === 1040));
+}
+
 function acquireConnection(pool: Pool, timeoutMs: number): Promise<PoolConnection> {
   return new Promise((resolve, reject) => {
     let settled = false;
+    const startedAt = Date.now();
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    let attempt = 0;
+
     const timer = setTimeout(() => {
       settled = true;
+      if (retryTimer) clearTimeout(retryTimer);
       reject(new Error('Database connection wait timed out'));
     }, timeoutMs);
 
-    pool.getConnection().then((connection) => {
-      if (settled) {
-        connection.release();
-        return;
-      }
-      settled = true;
-      clearTimeout(timer);
-      resolve(connection);
-    }, (error: unknown) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      reject(error);
-    });
+    const tryConnect = () => {
+      pool.getConnection().then((connection) => {
+        if (settled) {
+          connection.release();
+          return;
+        }
+        settled = true;
+        clearTimeout(timer);
+        resolve(connection);
+      }, (error: unknown) => {
+        if (settled) return;
+        const backoffMs = Math.min(800, 150 * Math.pow(2, attempt));
+        attempt += 1;
+        if (isTooManyConnectionsError(error) && Date.now() - startedAt + backoffMs < timeoutMs) {
+          retryTimer = setTimeout(tryConnect, backoffMs);
+          return;
+        }
+        settled = true;
+        clearTimeout(timer);
+        reject(error);
+      });
+    };
+
+    tryConnect();
   });
 }
 

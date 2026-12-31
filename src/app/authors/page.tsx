@@ -6,7 +6,7 @@ import AdSenseScript from '@/components/AdSenseScript';
 import { ADSENSE_META_OTHER } from '@/lib/adsense';
 import { getAuthorsDB, getCategoriesDB, getLatestArticlesDB } from '@/lib/db-queries';
 
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Editorial Team & Authors | Bolta Gurugram',

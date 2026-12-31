@@ -8,6 +8,8 @@ declare global {
   var _mysqlPool: mysql.Pool | undefined;
 }
 
+const isBuildPhase = process.env.NEXT_PHASE === 'phase-production-build';
+
 const pool =
   global._mysqlPool ??
   mysql.createPool({
@@ -17,10 +19,10 @@ const pool =
     database: process.env.DB_NAME,
     port: Number(process.env.DB_PORT) || 3306,
     waitForConnections: true,
-    connectionLimit: 15,       // RDS max_connections is 60 (shared with RishteyNCR)
-    queueLimit: 0,             // 0 = unlimited waiting queue (prevents ER_CON_COUNT_ERROR)
+    connectionLimit: isBuildPhase ? 2 : 5, // RDS max_connections is 60 shared across apps/instances
+    queueLimit: 0,
     connectTimeout: 10000,
-    idleTimeout: 60000,        // release idle connections after 60s
+    idleTimeout: isBuildPhase ? 5000 : 10000,
     enableKeepAlive: true,
     keepAliveInitialDelay: 0,
   });
